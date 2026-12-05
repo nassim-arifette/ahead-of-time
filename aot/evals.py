@@ -238,7 +238,7 @@ def planner_signoff(state: dict, grounded_comment: str = "") -> tuple[int, str]:
     with langfuse.start_as_current_observation(name="judge.planner_signoff", as_type="evaluator") as obs:
         msg = chat("judge", config.MODEL_ORCHESTRATOR,
                    [{"role": "system", "content": JUDGE_SYSTEM}, {"role": "user", "content": user}],
-                   log, response_format={"type": "json_object"}, temperature=0.0, max_tokens=400)
+                   log, response_format={"type": "json_object"}, temperature=0.0, max_tokens=4000)  # Large 4 thinks first; 400 left no room for the JSON
         r = json_reply(msg)
         obs.update(output=r)
     try:

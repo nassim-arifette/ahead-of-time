@@ -1,0 +1,25 @@
+Every week, a store manager has to decide how much to order. Order too little, and the shelf is empty on the day people come for it. Order too much, and the food ends up in the bin.
+
+Forecasting tools stop halfway. They give you a range. About twenty-seven thousand units, maybe thirty-seven thousand. Someone still has to turn that range into one number on a purchase order. That number is where the money is lost. So that is the part we built.
+
+This is Ahead of Time. An inventory desk, run by a team of Mistral agents.
+
+All the sales of ten Walmart stores, fifty-nine million rows, live in ClickHouse. Mistral Large 4 writes a plan, then hands each job to an agent. One reads the sales history in SQL. One forecasts demand with Timestral. One turns the forecast into an order. A critic checks that order against past events. And only then does a drafter write it up.
+
+Every number comes from a real tool call. You can open any step and read the exact query.
+
+Here, the desk orders thirty-one thousand, eight hundred and eighty-four units for the next ten days. More than the median forecast, less than the worst case. On purpose. Running out of food costs a store more than a few cases left over, and the order follows that trade-off, category by category.
+
+The order is only a draft. A person approves it. And when the critic sees something it can't explain, it stops and asks first.
+
+Now, does it work? We count in dollars. Lost sales, plus wasted stock, against what really sold.
+
+On the full catalog, thirty thousand products, over four weeks the model never saw, our orders lose thirteen percent less money than the usual rule of thumb. And the shelves are full more often.
+
+Then the hard test. Before we opened the last four weeks of real sales, we committed a fingerprint of our forecast to GitHub. Only then did we look. On those sealed weeks, we still lose seven and a half percent less.
+
+We can also send the desk back in time. Here, four days before the twenty sixteen Super Bowl. ClickHouse hides every sale after that day, so the agents can't peek. Then we reveal what actually sold. Repeating last week's order would have lost four thousand one hundred dollars. Ours lost twenty-eight hundred. A third less, with more shelves stocked.
+
+Every run is traced in Langfuse. This one cost three cents. And one more agent watches what the others spend, and forecasts it, with Timestral again.
+
+A forecast gives you a range. Ahead of Time gives the store manager the order, the reason behind it, and the receipts.
