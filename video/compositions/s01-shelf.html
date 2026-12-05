@@ -1,0 +1,212 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; }
+    #s01-shelf-noise { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: .05; }
+    #s01-shelf-eyebrow {
+      position: absolute; left: 100px; top: 104px; margin: 0;
+      font-family: "Inter"; font-weight: 700; font-size: 38px; color: #5f6d72;
+    }
+    .s01-shelf-title {
+      position: absolute; left: 96px; top: 150px; margin: 0; white-space: nowrap;
+      font-family: "Archivo Black"; color: #172429; letter-spacing: -0.02em; line-height: 1; font-weight: 400;
+    }
+    #s01-shelf-t1 { font-size: 128px; top: 168px; }
+    #s01-shelf-t2, #s01-shelf-t3 { font-size: 168px; }
+    .s01-shelf-w { display: inline-block; }
+
+    /* shelf bay */
+    #s01-shelf-panel {
+      position: absolute; left: 196px; top: 470px; width: 1248px; height: 390px;
+      background: #e3e6e0; border-top: 1px solid #d6dad3;
+    }
+    .s01-shelf-upright { position: absolute; z-index: 4; top: 470px; width: 24px; height: 514px; background: #5f6d72; }
+    #s01-shelf-upL { left: 172px; }
+    #s01-shelf-upR { left: 1444px; }
+    .s01-shelf-upright::after {
+      content: ""; position: absolute; left: 9px; top: 12px; width: 6px; height: 490px;
+      background: repeating-linear-gradient(#5f6d72 0 14px, #33444b 14px 24px);
+    }
+    #s01-shelf-edge {
+      position: absolute; left: 172px; top: 860px; width: 1296px; height: 56px;
+      background: #33444b; border-top: 8px solid #5f6d72; box-sizing: border-box;
+      border-radius: 0 0 4px 4px;
+    }
+    #s01-shelf-under {
+      position: absolute; left: 196px; top: 916px; width: 1248px; height: 54px;
+      background: linear-gradient(rgba(23,36,41,.16), rgba(23,36,41,0));
+    }
+    #s01-shelf-floor { position: absolute; left: 96px; top: 984px; width: 1728px; height: 2px; background: #d6dad3; }
+
+    /* cans */
+    .s01-shelf-can { position: absolute; width: 130px; height: 160px; }
+    .s01-shelf-can i { position: absolute; display: block; }
+    .s01-shelf-can .b { inset: 0; border-radius: 14px; background: #33444b; }
+    .s01-shelf-can .r { left: 6px; right: 6px; top: 6px; height: 10px; border-radius: 6px; background: #5f6d72; }
+    .s01-shelf-can .l { left: 0; right: 0; top: 54px; height: 62px; background: #8c9a9e; }
+    .s01-shelf-can .h { left: 18px; top: 22px; width: 12px; height: 124px; border-radius: 6px; background: rgba(236,238,233,.14); }
+    .s01-shelf-can.back .b { background: #5f6d72; }
+    .s01-shelf-can.back .r { background: #8c9a9e; }
+    .s01-shelf-can.back .l { background: #aab5b7; }
+
+    /* tag */
+    #s01-shelf-tag { position: absolute; left: 300px; top: 832px; width: 170px; height: 170px; z-index: 6; }
+    #s01-shelf-tag svg { width: 170px; height: 170px; display: block; filter: drop-shadow(0 6px 8px rgba(23,36,41,.18)); }
+
+    /* out of stock strip */
+    #s01-shelf-oos {
+      position: absolute; left: 600px; top: 868px; width: 380px; height: 44px; z-index: 5;
+      background: #c2412d; color: #ffffff; border-radius: 4px;
+      font-family: "Inter"; font-weight: 700; font-size: 32px; line-height: 44px; text-align: center;
+    }
+
+    /* bin */
+    #s01-shelf-bin { position: absolute; left: 1560px; top: 724px; width: 240px; height: 260px; z-index: 8; }
+    #s01-shelf-bin svg { width: 240px; height: 260px; display: block; }
+    .s01-shelf-fall { z-index: 7; }
+  </style>
+
+  <div id="root" data-composition-id="s01-shelf" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <svg id="s01-shelf-noise" viewBox="0 0 1920 1080" aria-hidden="true">
+      <filter id="s01-shelf-fib"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s01-shelf-fib)"/>
+    </svg>
+
+    <p id="s01-shelf-eyebrow">Every week</p>
+    <h1 id="s01-shelf-t1" class="s01-shelf-title"><span class="s01-shelf-w">How</span> <span class="s01-shelf-w">much</span> <span class="s01-shelf-w">to</span> <span class="s01-shelf-w">order?</span></h1>
+    <h1 id="s01-shelf-t2" class="s01-shelf-title"><span class="s01-shelf-w">Too</span> <span class="s01-shelf-w">little.</span></h1>
+    <h1 id="s01-shelf-t3" class="s01-shelf-title"><span class="s01-shelf-w">Too</span> <span class="s01-shelf-w">much.</span></h1>
+
+    <div id="s01-shelf-panel"></div>
+    <div id="s01-shelf-upL" class="s01-shelf-upright"></div>
+    <div id="s01-shelf-upR" class="s01-shelf-upright"></div>
+    <div id="s01-shelf-cans"></div>
+    <div id="s01-shelf-under"></div>
+    <div id="s01-shelf-edge"></div>
+    <div id="s01-shelf-floor"></div>
+
+    <div id="s01-shelf-oos">Out of stock</div>
+
+    <div id="s01-shelf-tag">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 6.5h15.2a2 2 0 0 1 1.5.7l7.1 7.9a1.4 1.4 0 0 1 0 1.8l-7.1 7.9a2 2 0 0 1-1.5.7H5a2.5 2.5 0 0 1-2.5-2.5V9A2.5 2.5 0 0 1 5 6.5z" fill="#ffd23f"/>
+        <circle cx="23.6" cy="16" r="1.5" fill="#172429"/>
+      </svg>
+    </div>
+
+    <div id="s01-shelf-bin">
+      <svg viewBox="0 0 240 260" aria-hidden="true">
+        <path d="M14 22 H226 L204 258 H36 Z" fill="#5f6d72"/>
+        <path d="M70 52 L78 232 M120 52 V232 M170 52 L162 232" stroke="#4a5a60" stroke-width="10" stroke-linecap="round"/>
+        <rect x="0" y="0" width="240" height="26" rx="6" fill="#172429"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.querySelector('[data-composition-id="s01-shelf"]');
+      const holder = root.querySelector("#s01-shelf-cans");
+      const canHTML = '<i class="b"></i><i class="r"></i><i class="l"></i><i class="h"></i>';
+      function mk(id, cls, x, y, z) {
+        const d = document.createElement("div");
+        d.id = id; d.className = "s01-shelf-can " + cls;
+        d.style.left = x + "px"; d.style.top = y + "px"; d.style.zIndex = z;
+        d.innerHTML = canHTML;
+        holder.appendChild(d);
+        return d;
+      }
+      const X0 = 290, STEP = 156;
+      const back = [], front = [], top = [];
+      for (let i = 0; i < 6; i++) back.push(mk("s01-shelf-cb" + i, "back", X0 + 78 + i * STEP, 682, 1));
+      for (let i = 0; i < 7; i++) front.push(mk("s01-shelf-cf" + i, "", X0 + i * STEP, 700, 2));
+      for (let i = 0; i < 7; i++) top.push(mk("s01-shelf-ct" + i, "", X0 + i * STEP, 540, 3));
+      const over = [];
+      for (let i = 4; i < 7; i++) over.push(mk("s01-shelf-co" + i, "s01-shelf-fall", X0 + i * STEP, 380, 7));
+
+      const tl = gsap.timeline({ paused: true });
+      const IN = function (el, t) {
+        tl.fromTo(el, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power3.out" }, t);
+      };
+
+      // initial states
+      gsap.set(top.concat(over), { y: -260, opacity: 0 });
+      gsap.set("#s01-shelf-oos", { scaleX: 0, transformOrigin: "0% 50%" });
+      gsap.set("#s01-shelf-bin", { y: 400 });
+      gsap.set(root.querySelectorAll(".s01-shelf-title .s01-shelf-w"), { opacity: 0 });
+      gsap.set("#s01-shelf-eyebrow", { opacity: 0 });
+
+      // "Every week" (0.36)
+      tl.fromTo("#s01-shelf-eyebrow", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out" }, 0.36);
+
+      // "decide" (1.72): the blank tag swings once on the shelf edge
+      tl.fromTo("#s01-shelf-tag", { rotation: 0, transformOrigin: "20% 22%" },
+        { keyframes: [{ rotation: -7, duration: 0.22, ease: "power2.out" }, { rotation: 3, duration: 0.25, ease: "power2.inOut" }, { rotation: 0, duration: 0.3, ease: "power2.out" }] }, 1.72);
+
+      // "How much to order?" on how 2.19 / much 2.36 / to 2.58 / order 2.72
+      const t1w = root.querySelectorAll("#s01-shelf-t1 .s01-shelf-w");
+      [2.19, 2.36, 2.58, 2.72].forEach(function (t, i) { IN(t1w[i], t); });
+
+      // "Order" (3.67): question leaves
+      tl.to(["#s01-shelf-eyebrow", "#s01-shelf-t1"], { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power2.in" }, 3.72);
+
+      // "too" 4.02 / "little" 4.23
+      const t2w = root.querySelectorAll("#s01-shelf-t2 .s01-shelf-w");
+      IN(t2w[0], 4.02); IN(t2w[1], 4.23);
+
+      // shelf empties: cans are taken one by one, sliding off to the left
+      const order = [];
+      for (let i = 0; i < 7; i++) { order.push(front[i]); if (i < 6) order.push(back[i]); }
+      order.forEach(function (c, k) {
+        tl.fromTo(c, { x: 0 }, { x: -1700, duration: 0.5, ease: "power3.in" }, 4.12 + k * 0.06);
+      });
+
+      // "empty" (5.47): red strip
+      tl.fromTo("#s01-shelf-oos", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.45, ease: "power3.out" }, 5.47);
+
+      // "Order too much" (7.86)
+      tl.to("#s01-shelf-t2", { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power2.in" }, 7.86);
+      tl.to("#s01-shelf-oos", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.3, ease: "power2.in" }, 7.86);
+
+      // restock overflows: rows drop back in, then a second layer on top
+      back.concat(front).forEach(function (c, k) {
+        const t = 7.9 + (k % 7) * 0.03;
+        tl.fromTo(c, { x: 0, y: -300 }, { y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, t);
+        tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none", immediateRender: false }, t);
+      });
+      top.forEach(function (c, k) {
+        tl.fromTo(c, { y: -220 }, { y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, 8.2 + k * 0.04);
+        tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none", immediateRender: false }, 8.2 + k * 0.04);
+      });
+
+      over.forEach(function (c, k) {
+        tl.fromTo(c, { y: -90 }, { y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, 8.5 + k * 0.05);
+        tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none", immediateRender: false }, 8.5 + k * 0.05);
+      });
+
+      const t3w = root.querySelectorAll("#s01-shelf-t3 .s01-shelf-w");
+      IN(t3w[0], 8.2); IN(t3w[1], 8.39);
+
+      // "food" (8.99): the bin rises in beside the shelf
+      tl.fromTo("#s01-shelf-bin", { y: 400 }, { y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, 8.99);
+
+      // "bin" (9.83): the overflow tips off the shelf into the bin, first lands on the word
+      // pivot = bottom-right corner (X0 + i*STEP + 130, 540); after ~90deg cw the can lies right of and above it
+      const falls = [
+        { c: over[2], i: 6, t: 9.28, px: 1598, py: 826, r: 92 },
+        { c: over[1], i: 5, t: 9.42, px: 1622, py: 796, r: 78 },
+        { c: over[0], i: 4, t: 9.56, px: 1578, py: 772, r: 102 }
+      ];
+      falls.forEach(function (f) {
+        const dx = f.px - (X0 + f.i * STEP + 130), dy = f.py - 540;
+        tl.fromTo(f.c, { rotation: 0, transformOrigin: "100% 100%" }, { rotation: 14, duration: 0.18, ease: "power2.in", immediateRender: false }, f.t - 0.18);
+        tl.fromTo(f.c, { x: 0 }, { x: dx, duration: 0.55, ease: "power1.inOut", immediateRender: false }, f.t);
+        tl.fromTo(f.c, { y: 0 }, { y: -50, duration: 0.24, ease: "power2.out", immediateRender: false }, f.t);
+        tl.fromTo(f.c, { y: -50 }, { y: dy, duration: 0.31, ease: "power2.in", immediateRender: false }, f.t + 0.24);
+        tl.fromTo(f.c, { rotation: 14 }, { rotation: f.r, duration: 0.55, ease: "power1.out", immediateRender: false }, f.t);
+      });
+
+      tl.set({}, {}, 10.65);
+      window.__timelines["s01-shelf"] = tl;
+    })();
+  </script>
+</template>

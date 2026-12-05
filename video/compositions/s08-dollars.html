@@ -1,0 +1,166 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s08-dollars-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; }
+
+    #s08-dollars-panel { position: absolute; left: 96px; top: 96px; width: 1728px; height: 676px; background: #fff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); box-sizing: border-box; }
+    #s08-dollars-eyebrow { position: absolute; left: 56px; top: 40px; font-weight: 700; font-size: 30px; line-height: 1.2; color: #5f6d72; white-space: nowrap; }
+    #s08-dollars-title { position: absolute; left: 54px; top: 92px; font-family: "Archivo Black", sans-serif; font-size: 96px; line-height: 1; letter-spacing: -0.02em; color: #172429; white-space: nowrap; }
+
+    .s08-dollars-row { position: absolute; left: 56px; width: 1616px; display: flex; align-items: center; }
+    .s08-dollars-row .lab { width: 520px; font-size: 34px; line-height: 1.15; color: #33444b; white-space: nowrap; }
+    .s08-dollars-row .lab b { display: block; font-weight: 700; font-size: 38px; color: #172429; }
+    .s08-dollars-row .lab small { display: block; font-size: 30px; color: #5f6d72; margin-top: 2px; }
+    .s08-dollars-row .trk { position: relative; margin-left: 28px; width: 640px; height: 44px; background: #f1f2ef; border-radius: 3px; overflow: hidden; }
+    .s08-dollars-row .red { position: absolute; left: 0; top: 0; height: 44px; background: #c2412d; }
+    .s08-dollars-row .gry { position: absolute; top: 0; height: 44px; background: #8c9a9e; }
+    .s08-dollars-row .usd { margin-left: 16px; width: 190px; text-align: right; font-weight: 900; font-size: 40px; font-variant-numeric: tabular-nums; color: #172429; white-space: nowrap; }
+    .s08-dollars-row .srv { margin-left: 8px; width: 214px; text-align: right; font-size: 34px; font-variant-numeric: tabular-nums; color: #5f6d72; white-space: nowrap; }
+    #s08-dollars-r1 { top: 228px; height: 108px; }
+    #s08-dollars-r1 .trk { outline: 3px solid #172429; outline-offset: 3px; overflow: visible; }
+    #s08-dollars-r1 .srv { font-weight: 700; color: #172429; }
+    #s08-dollars-r2 { top: 340px; height: 76px; }
+    #s08-dollars-r3 { top: 416px; height: 76px; }
+    #s08-dollars-r4 { top: 492px; height: 76px; }
+    #s08-dollars-s1 span { position: relative; display: inline-block; }
+    #s08-dollars-srvline { position: absolute; left: 0; right: 0; bottom: -14px; height: 5px; background: #2b7a57; }
+
+    #s08-dollars-legend { position: absolute; left: 56px; top: 598px; display: flex; gap: 44px; font-size: 30px; color: #5f6d72; white-space: nowrap; }
+    .s08-dollars-lg { display: flex; align-items: center; gap: 14px; }
+    .s08-dollars-lg i { display: block; width: 30px; height: 18px; border-radius: 2px; }
+
+    .s08-dollars-stat { position: absolute; top: 812px; white-space: nowrap; }
+    .s08-dollars-stat .n { font-weight: 900; font-size: 76px; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: #172429; }
+    .s08-dollars-stat .l { margin-top: 12px; font-size: 30px; line-height: 1.2; color: #5f6d72; }
+    .s08-dollars-stat .m { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 34px; line-height: 76px; height: 76px; color: #33444b; }
+    #s08-dollars-st1 { left: 96px; }
+    #s08-dollars-st2 { left: 470px; }
+    #s08-dollars-st3 { left: 760px; }
+
+    #s08-dollars-tag { position: absolute; left: 1240px; top: 800px; width: 584px; height: 184px; }
+    #s08-dollars-tag svg { position: absolute; left: 0; top: 0; width: 584px; height: 184px; filter: drop-shadow(0 14px 24px rgba(23,36,41,.16)); }
+    #s08-dollars-pay { position: absolute; left: 106px; top: 26px; font-family: "Archivo Black", sans-serif; font-size: 94px; line-height: 1; letter-spacing: -0.02em; color: #3a2e00; white-space: nowrap; }
+    #s08-dollars-paysub { position: absolute; left: 108px; top: 130px; font-weight: 700; font-size: 30px; line-height: 1.1; color: #3a2e00; white-space: nowrap; }
+  </style>
+
+  <div id="root" data-composition-id="s08-dollars" data-width="1920" data-height="1080">
+    <svg id="s08-dollars-noise" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+      <filter id="s08-dollars-fibre"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s08-dollars-fibre)"/>
+    </svg>
+
+    <div id="s08-dollars-panel">
+      <div id="s08-dollars-eyebrow">Backtest on days the model never saw</div>
+      <div id="s08-dollars-title">Counted in dollars</div>
+
+      <div class="s08-dollars-row" id="s08-dollars-r1">
+        <div class="lab"><b>Our order</b><small>Timestral + newsvendor</small></div>
+        <div class="trk"><div class="red" style="width:152px"></div><div class="gry" style="left:152px;width:258px"></div></div>
+        <div class="usd" id="s08-dollars-u1">$0</div>
+        <div class="srv" id="s08-dollars-s1"><span>94% served<i id="s08-dollars-srvline"></i></span></div>
+      </div>
+      <div class="s08-dollars-row" id="s08-dollars-r2">
+        <div class="lab">28-day average + safety stock</div>
+        <div class="trk"><div class="red" style="width:206px"></div><div class="gry" style="left:206px;width:263px"></div></div>
+        <div class="usd" id="s08-dollars-u2">$0</div>
+        <div class="srv">92% served</div>
+      </div>
+      <div class="s08-dollars-row" id="s08-dollars-r3">
+        <div class="lab">Timestral median only</div>
+        <div class="trk"><div class="red" style="width:410px"></div><div class="gry" style="left:410px;width:121px"></div></div>
+        <div class="usd" id="s08-dollars-u3">$0</div>
+        <div class="srv">86% served</div>
+      </div>
+      <div class="s08-dollars-row" id="s08-dollars-r4">
+        <div class="lab">Reorder last period's sales</div>
+        <div class="trk"><div class="red" style="width:503px"></div><div class="gry" style="left:503px;width:137px"></div></div>
+        <div class="usd" id="s08-dollars-u4">$0</div>
+        <div class="srv">83% served</div>
+      </div>
+
+      <div id="s08-dollars-legend">
+        <div class="s08-dollars-lg" id="s08-dollars-lg1"><i style="background:#c2412d"></i>margin lost to stockouts</div>
+        <div class="s08-dollars-lg" id="s08-dollars-lg2"><i style="background:#8c9a9e"></i>cost of leftover stock</div>
+        <div class="s08-dollars-lg" id="s08-dollars-lg3">served = share of demand met from the shelf</div>
+      </div>
+    </div>
+
+    <div class="s08-dollars-stat" id="s08-dollars-st1"><div class="n" id="s08-dollars-n1">0</div><div class="l">item-store series</div></div>
+    <div class="s08-dollars-stat" id="s08-dollars-st2"><div class="n">28</div><div class="l">unseen days</div></div>
+    <div class="s08-dollars-stat" id="s08-dollars-st3"><div class="m">bt-5804c1f2</div><div class="l">backtest</div></div>
+
+    <div id="s08-dollars-tag">
+      <svg viewBox="0 0 584 184" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 0H468Q481 0 490 9L577 83Q586 92 577 101L490 175Q481 184 468 184H24Q0 184 0 160V24Q0 0 24 0Z" fill="#ffd23f"/>
+        <circle cx="50" cy="92" r="15" fill="#172429"/>
+      </svg>
+      <div id="s08-dollars-pay">&minus;12.8%</div>
+      <div id="s08-dollars-paysub">vs the best rule of thumb</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const P = "#s08-dollars-";
+    const fmt = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+    // 0.0 - 1.0  "Now, does it work?" : the panel is already on screen and settles in
+    tl.fromTo(P + "panel", { y: 142 }, { y: 106, duration: 0.6, ease: "expo.inOut" }, 0);
+    tl.fromTo(P + "panel .trk", { opacity: 0.35 }, { opacity: 1, duration: 0.45, stagger: 0.1, ease: "power3.out" }, 0.3);
+
+    // 1.96 "dollars"
+    tl.fromTo(P + "title", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 1.9);
+
+    // 2.92 "Lost sales" : red grows from the baseline
+    tl.fromTo(P + "panel .red", { scaleX: 0, transformOrigin: "left center" },
+      { scaleX: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 2.9);
+    tl.fromTo(P + "lg1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 2.95);
+
+    // 4.12 "wasted stock" : grey grows after red
+    tl.fromTo(P + "panel .gry", { scaleX: 0, transformOrigin: "left center" },
+      { scaleX: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 4.1);
+    tl.fromTo(P + "lg2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.15);
+
+    // dollar totals count with the bars (real values, backtest bt-5804c1f2)
+    const totals = [57281, 65683, 74135, 89461];
+    tl.fromTo(P + "panel .usd", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 2.9);
+    totals.forEach((v, i) => {
+      const o = { v: 0 };
+      const el = document.querySelector(P + "u" + (i + 1));
+      tl.fromTo(o, { v: 0 }, { v: v, duration: 1.7, ease: "power3.out", onUpdate: () => { el.textContent = "$" + fmt(o.v); } }, 2.95 + i * 0.12);
+    });
+
+    // 5.24 "against what really sold" : served share
+    tl.fromTo(P + "panel .srv", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.45, stagger: 0.12, ease: "power3.out" }, 5.3);
+    tl.fromTo(P + "lg3", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power3.out" }, 5.6);
+
+    // 7.64 "full catalog" : the panel lifts to make room for the scope
+    tl.fromTo(P + "panel", { y: 106 }, { y: 0, duration: 0.6, ease: "expo.inOut", immediateRender: false }, 7.6);
+
+    // 8.59 "thirty thousand products"
+    tl.fromTo(P + "st1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 8.5);
+    const c1 = { v: 0 };
+    const n1 = document.querySelector(P + "n1");
+    tl.fromTo(c1, { v: 0 }, { v: 30490, duration: 0.9, ease: "power3.out", onUpdate: () => { n1.textContent = fmt(c1.v); } }, 8.55);
+
+    // 10.45 "four weeks"
+    tl.fromTo(P + "st2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 10.4);
+    // 11.75 "never saw"
+    tl.fromTo(P + "st3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 11.7);
+
+    // 12.39 "our orders" : the comparison pair stays, the rest steps back
+    tl.fromTo([P + "r3", P + "r4"], { opacity: 1 }, { opacity: 0.32, duration: 0.45, ease: "power2.out" }, 12.35);
+
+    // 13.24 "thirteen percent" : the yellow payoff tag lands
+    tl.fromTo(P + "tag", { opacity: 0, x: 140 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 13.15);
+    // 14.97 "usual rule of thumb"
+    tl.fromTo(P + "paysub", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 14.9);
+
+    // 16.95 "shelves are full more often" : 94% served goes green
+    tl.fromTo(P + "s1", { color: "#172429" }, { color: "#2b7a57", duration: 0.4, ease: "power2.out" }, 16.95);
+    tl.fromTo(P + "srvline", { scaleX: 0, transformOrigin: "right center" }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 17.0);
+
+    tl.set({}, {}, 18.85);
+    window.__timelines["s08-dollars"] = tl;
+  </script>
+</template>

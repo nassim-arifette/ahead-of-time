@@ -19,6 +19,14 @@
 
 ---
 
+<p align="center">
+  <a href="docs/ahead-of-time.mp4">
+    <img src="docs/ahead-of-time-thumb.jpg" width="720" alt="Watch the 3-minute film: Ahead of Time">
+  </a>
+  <br>
+  <sub><a href="docs/ahead-of-time.mp4">Watch the 3-minute film</a> (made with HyperFrames, voice by ElevenLabs)</sub>
+</p>
+
 A forecast tells a buyer "4,200 units, maybe 4,800". The buyer still has to pick a number to order.
 Ahead of Time picks it.
 

@@ -1,0 +1,159 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s11-trace-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; }
+
+    /* ---------- trace panel ---------- */
+    #s11-trace-trace { position: absolute; left: 96px; top: 112px; width: 1728px; height: 856px; }
+    .s11-trace-panel { position: absolute; background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(23,36,41,.10); overflow: hidden; }
+    #s11-trace-tpanel { left: 0; top: 0; width: 1728px; height: 856px; }
+    #s11-trace-thead { position: absolute; left: 44px; top: 34px; right: 44px; height: 60px; }
+    #s11-trace-ttitle { position: absolute; left: 0; top: 0; font-family: "Archivo Black", sans-serif; font-size: 48px; letter-spacing: -0.02em; line-height: 60px; white-space: nowrap; }
+    #s11-trace-tmeta { position: absolute; right: 0; top: 12px; font-family: "JetBrains Mono", monospace; font-size: 30px; color: #5f6d72; line-height: 40px; white-space: nowrap; }
+    #s11-trace-cols { position: absolute; left: 44px; right: 44px; top: 122px; height: 40px; font-size: 30px; font-weight: 700; color: #5f6d72; border-bottom: 1px solid #d6dad3; }
+    .s11-trace-row { position: absolute; left: 44px; right: 44px; height: 74px; border-bottom: 1px solid #d6dad3; }
+    .s11-trace-c { position: absolute; top: 0; line-height: 74px; white-space: nowrap; }
+    #s11-trace-cols .s11-trace-c { line-height: 34px; }
+    .s11-trace-name { left: 0; font-family: "JetBrains Mono", monospace; font-size: 30px; font-weight: 700; padding-left: 22px; }
+    .s11-trace-dot { position: absolute; left: 0; top: 27px; width: 6px; height: 20px; border-radius: 3px; }
+    .s11-trace-model { left: 300px; font-size: 30px; color: #33444b; }
+    .s11-trace-track { position: absolute; left: 640px; top: 22px; width: 600px; height: 30px; background: #f3f4f1; border-radius: 4px; }
+    .s11-trace-seg { position: absolute; top: 0; height: 30px; border-radius: 3px; }
+    .s11-trace-tok { right: 190px; font-size: 30px; font-variant-numeric: tabular-nums; color: #33444b; text-align: right; }
+    .s11-trace-cost { right: 0; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    #s11-trace-playhead { position: absolute; left: 684px; top: 168px; width: 2px; height: 528px; background: #172429; opacity: 0; }
+    #s11-trace-foot { position: absolute; left: 44px; right: 44px; top: 712px; height: 120px; }
+    #s11-trace-flabel { position: absolute; left: 0; top: 28px; font-size: 36px; font-weight: 700; line-height: 44px; }
+    #s11-trace-fsub { position: absolute; left: 0; top: 76px; font-size: 30px; color: #5f6d72; line-height: 38px; white-space: nowrap; }
+    #s11-trace-total { position: absolute; right: 0; top: 6px; font-weight: 900; font-size: 104px; line-height: 110px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; }
+    #s11-trace-total .s11-trace-sec { color: #5f6d72; }
+
+    /* ---------- spend screen ---------- */
+    #s11-trace-spend { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s11-trace-label { position: absolute; left: 96px; top: 104px; font-size: 44px; font-weight: 700; line-height: 56px; white-space: nowrap; }
+    .s11-trace-crop { position: absolute; background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); overflow: hidden; }
+    .s11-trace-crop img { position: absolute; display: block; max-width: none; }
+    #s11-trace-cropA { left: 96px; top: 196px; width: 1404px; height: 771px; }
+    #s11-trace-imgA { left: 0; top: 0; width: 1404px; height: 771px; }
+    #s11-trace-cropB { left: 1088px; top: 392px; width: 552px; height: 554px; box-shadow: 0 24px 56px rgba(23,36,41,.18); }
+    #s11-trace-imgB { left: 0; top: 0; width: 552px; height: 554px; }
+    .s11-trace-hl { position: absolute; background: rgba(23,36,41,.08); border-left: 4px solid #172429; border-radius: 4px; }
+    #s11-trace-hlCards { left: 118px; top: 266px; width: 1360px; height: 120px; }
+    #s11-trace-hlCost { left: 632px; top: 470px; width: 140px; height: 460px; border-left-color: #c2412d; background: rgba(194,65,45,.08); }
+    #s11-trace-hlProj { left: 1102px; top: 512px; width: 420px; height: 128px; border-left-color: #2f6db5; background: rgba(47,109,181,.12); }
+  </style>
+  <div id="root" data-composition-id="s11-trace" data-width="1920" data-height="1080">
+    <svg id="s11-trace-noise" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <filter id="s11-trace-fib"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s11-trace-fib)"/>
+    </svg>
+
+    <div id="s11-trace-trace">
+      <div id="s11-trace-tpanel" class="s11-trace-panel">
+        <div id="s11-trace-thead">
+          <div id="s11-trace-ttitle">Traced in Langfuse</div>
+          <div id="s11-trace-tmeta">run-5c541d6c · 40 steps</div>
+        </div>
+        <div id="s11-trace-cols">
+          <div class="s11-trace-c" style="left:0">agent</div>
+          <div class="s11-trace-c" style="left:300px">model</div>
+          <div class="s11-trace-c" style="left:640px">time, 0 to 108 s</div>
+          <div class="s11-trace-c" style="right:190px">tokens</div>
+          <div class="s11-trace-c" style="right:0">cost</div>
+        </div>
+        <div id="s11-trace-rows"></div>
+        <div id="s11-trace-playhead"></div>
+        <div id="s11-trace-foot">
+          <div id="s11-trace-flabel">This run</div>
+          <div id="s11-trace-fsub">40 steps · 46,686 tokens · 7 agents</div>
+          <div id="s11-trace-total"><span id="s11-trace-cost">$0.000</span><span class="s11-trace-sec"> · <span id="s11-trace-secs">0</span> s</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s11-trace-spend">
+      <div id="s11-trace-label">Timestral forecasts the agents' own spend</div>
+      <div id="s11-trace-cropA" class="s11-trace-crop"><img id="s11-trace-imgA" src="assets/s11-trace-agents.png" alt=""></div>
+      <div id="s11-trace-hlCards" class="s11-trace-hl"></div>
+      <div id="s11-trace-hlCost" class="s11-trace-hl"></div>
+      <div id="s11-trace-cropB" class="s11-trace-crop"><img id="s11-trace-imgB" src="assets/s11-trace-projection.png" alt=""></div>
+      <div id="s11-trace-hlProj" class="s11-trace-hl"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Real trace_steps from assets/data/real.json (run-5c541d6c), grouped by agent; steps as [agentIndex, seconds].
+      const AG = [
+        { id: "orchestrator",   model: "mistral-large-4-0",    tok: "15,944", cost: "$0.0131", col: "#33444b" },
+        { id: "data_agent",     model: "mistral-small-latest", tok: "3,474",  cost: "$0.0009", col: "#1f8a8a" },
+        { id: "forecast_agent", model: "mistral-small-latest", tok: "3,577",  cost: "$0.0008", col: "#2f6db5" },
+        { id: "planner",        model: "mistral-small-latest", tok: "4,622",  cost: "$0.0008", col: "#7a4fd0" },
+        { id: "critic",         model: "mistral-large-4-0",    tok: "15,026", cost: "$0.0132", col: "#c2412d" },
+        { id: "drafter",        model: "mistral-small-latest", tok: "1,194",  cost: "$0.0003", col: "#2b7a57" },
+        { id: "judge",          model: "mistral-large-4-0",    tok: "2,849",  cost: "$0.0026", col: "#5f6d72" }
+      ];
+      const STEPS = [[0,5.1],[0,0],[0,2.0],[1,1.3],[1,0.1],[1,0],[1,3.4],[1,0],[0,1.8],[2,0.6],[2,0.4],[2,2.1],[2,0],
+        [0,1.8],[3,0.5],[3,3.1],[3,1.4],[3,0],[0,1.4],[4,2.2],[4,0.1],[4,0],[4,33.4],[4,0.2],[4,0.1],[4,0.1],[4,3.8],
+        [4,0.1],[4,0.1],[4,18.7],[4,0.3],[4,9.6],[4,0],[0,1.7],[5,0.9],[5,0.3],[5,0.7],[5,0],[0,7.0],[6,3.4]];
+      const TOTAL = 107.7, TRACK = 600, ROW0 = 172, RH = 76;
+      const rowsEl = document.getElementById("s11-trace-rows");
+      AG.forEach(function (a, i) {
+        const r = document.createElement("div");
+        r.className = "s11-trace-row"; r.id = "s11-trace-row" + i; r.style.top = (ROW0 + i * RH) + "px";
+        r.innerHTML = '<div class="s11-trace-c s11-trace-name"><span class="s11-trace-dot" style="background:' + a.col + '"></span>' + a.id + '</div>' +
+          '<div class="s11-trace-c s11-trace-model">' + a.model + '</div>' +
+          '<div class="s11-trace-track" id="s11-trace-track' + i + '"></div>' +
+          '<div class="s11-trace-c s11-trace-tok">' + a.tok + '</div>' +
+          '<div class="s11-trace-c s11-trace-cost">' + a.cost + '</div>';
+        rowsEl.appendChild(r);
+      });
+      let t0 = 0; const segs = [];
+      STEPS.forEach(function (st, k) {
+        const x = t0 / TOTAL * TRACK, w = Math.max(4, st[1] / TOTAL * TRACK);
+        const s = document.createElement("div");
+        s.className = "s11-trace-seg"; s.id = "s11-trace-seg" + k;
+        s.style.left = x.toFixed(1) + "px"; s.style.width = w.toFixed(1) + "px"; s.style.background = AG[st[0]].col;
+        document.getElementById("s11-trace-track" + st[0]).appendChild(s);
+        segs.push({ el: s, start: t0 }); t0 += st[1];
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      // Rows cascade in under the panel header (the panel itself is on the first frame).
+      for (let i = 0; i < AG.length; i++) {
+        tl.fromTo("#s11-trace-row" + i, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.05 + i * 0.12);
+      }
+      // Playhead sweeps the run's 108 s; each step's bar grows as the playhead reaches it.
+      const SW0 = 0.5, SWD = 2.0;
+      tl.fromTo("#s11-trace-playhead", { x: 0 }, { x: TRACK, duration: SWD, ease: "none" }, SW0);
+      tl.to("#s11-trace-playhead", { opacity: 1, duration: 0.2, ease: "power3.out" }, SW0 - 0.2);
+      tl.to("#s11-trace-playhead", { opacity: 0, duration: 0.3, ease: "power2.in" }, SW0 + SWD);
+      segs.forEach(function (s) {
+        tl.fromTo(s.el, { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.25, ease: "power3.out" }, SW0 + s.start / TOTAL * SWD);
+      });
+      const P = { secs: 0, cost: 0 };
+      tl.to(P, { secs: 108, duration: SWD, ease: "none",
+        onUpdate: function () { document.getElementById("s11-trace-secs").textContent = Math.round(P.secs); } }, SW0);
+      // "three cents": the run total lands.
+      tl.to(P, { cost: 0.032, duration: 0.45, ease: "power3.out",
+        onUpdate: function () { document.getElementById("s11-trace-cost").textContent = "$" + P.cost.toFixed(3); } }, 2.55);
+      tl.fromTo("#s11-trace-total", { scale: 0.92, transformOrigin: "right center" }, { scale: 1, duration: 0.45, ease: "power3.out" }, 2.55);
+
+      // "one more agent": camera pans to the real Agent spend screen.
+      tl.fromTo("#s11-trace-trace", { x: 0 }, { x: -1960, duration: 0.6, ease: "expo.inOut" }, 4.5);
+      tl.fromTo("#s11-trace-spend", { x: 1960 }, { x: 0, duration: 0.6, ease: "expo.inOut" }, 4.5);
+      // "watches what the others spend"
+      tl.fromTo("#s11-trace-hlCards", { opacity: 0, scaleX: 0.96, transformOrigin: "left center" }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 5.4);
+      tl.to("#s11-trace-hlCards", { opacity: 0, duration: 0.3, ease: "power2.in" }, 6.3);
+      tl.fromTo("#s11-trace-hlCost", { opacity: 0, scaleY: 0.9, transformOrigin: "center top" }, { opacity: 1, scaleY: 1, duration: 0.45, ease: "power3.out" }, 6.35);
+      // "forecasts it": the real projection panel slides over.
+      tl.fromTo("#s11-trace-label", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.95);
+      tl.to("#s11-trace-hlCost", { opacity: 0, duration: 0.3, ease: "power2.in" }, 7.0);
+      tl.fromTo("#s11-trace-cropB", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 7.1);
+      // "with Timestral": highlight the q10 / q50 / q90 projection.
+      tl.fromTo("#s11-trace-hlProj", { opacity: 0, scaleX: 0.9, transformOrigin: "left center" }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 8.5);
+      tl.set({}, {}, 9.85);
+      window.__timelines["s11-trace"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,150 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s07-human-noise { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: .05; }
+
+    /* ---------- phase A: the real orders panel */
+    #s07-human-title { position: absolute; left: 96px; top: 92px; margin: 0; font-family: "Archivo Black", sans-serif;
+      font-size: 110px; line-height: 1; letter-spacing: -0.02em; color: #172429; white-space: nowrap; }
+    #s07-human-kicker { position: absolute; right: 96px; top: 140px; margin: 0; font-family: "Inter", sans-serif;
+      font-weight: 700; font-size: 44px; line-height: 1.1; color: #33444b; white-space: nowrap; }
+    #s07-human-kicker span { display: inline-block; }
+    #s07-human-panel { position: absolute; left: 96px; top: 262px; width: 1728px; height: 694px; background: #ffffff;
+      border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); box-sizing: border-box; }
+    #s07-human-ph { position: absolute; left: 36px; top: 22px; margin: 0; font-family: "Inter", sans-serif; font-weight: 700;
+      font-size: 32px; line-height: 40px; color: #172429; }
+    #s07-human-shotwrap { position: absolute; left: 36px; top: 84px; width: 1656px; height: 586px; }
+    #s07-human-shot { position: absolute; left: 0; top: 0; width: 1656px; height: 586px; display: block; }
+    #s07-human-dim1 { position: absolute; left: -8px; top: -6px; width: 1672px; height: 288px; background: #ffffff; opacity: 0.7; }
+    #s07-human-tint2 { position: absolute; left: -16px; top: 292px; width: 1688px; height: 224px; border-radius: 8px;
+      background: rgba(43,122,87,.12); mix-blend-mode: multiply; opacity: 0; }
+    #s07-human-badge { position: absolute; left: 0; top: 302px; width: 284px; height: 56px; background: #ffffff; opacity: 0; }
+    #s07-human-pill { position: absolute; left: 0; top: 4px; width: 276px; height: 48px; border-radius: 999px; background: #e0efe6;
+      color: #2b7a57; font-family: "Inter", sans-serif; font-weight: 700; font-size: 30px; line-height: 48px;
+      display: flex; align-items: center; justify-content: center; gap: 10px; }
+    #s07-human-acts { position: absolute; left: 1280px; top: 300px; width: 380px; height: 82px; background: #ffffff; opacity: 0; }
+    #s07-human-hover { position: absolute; left: 1289px; top: 307px; width: 227px; height: 66px; border-radius: 8px;
+      background: #33444b; opacity: 0; mix-blend-mode: lighten; }
+    #s07-human-cursor { position: absolute; left: 0; top: 0; width: 84px; height: 84px; z-index: 20; }
+
+    /* ---------- phase B: the desk stops and asks */
+    #s07-human-title2 { position: absolute; left: 96px; top: 120px; margin: 0; font-family: "Archivo Black", sans-serif;
+      font-size: 110px; line-height: 1; letter-spacing: -0.02em; color: #172429; white-space: nowrap; }
+    #s07-human-title2 span { display: inline-block; opacity: 0; }
+    #s07-human-card { position: absolute; left: 96px; top: 318px; width: 1728px; box-sizing: border-box; padding: 44px 52px 48px;
+      background: #ffd23f; color: #3a2e00; border: 2px solid #3a2e00; border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(23,36,41,.10); opacity: 0; }
+    #s07-human-ch { margin: 0; font-family: "Inter", sans-serif; font-weight: 700; font-size: 36px; line-height: 44px; color: #3a2e00; }
+    #s07-human-meta { display: flex; align-items: center; gap: 22px; margin-top: 18px; font-size: 30px; line-height: 40px; }
+    #s07-human-agent { display: inline-flex; align-items: center; gap: 12px; font-weight: 700; color: #3a2e00;
+      background: #fffbea; border: 1.5px solid rgba(58,46,0,.35); border-radius: 999px; padding: 2px 18px 2px 16px; }
+    #s07-human-agent i { display: block; width: 18px; height: 18px; border-radius: 4px; background: #c2412d; }
+    #s07-human-run { color: rgba(58,46,0,.72); font-family: "JetBrains Mono", monospace; font-size: 30px; }
+    #s07-human-q { margin: 26px 0 0; font-family: "Inter", sans-serif; font-weight: 400; font-size: 52px; line-height: 1.3;
+      color: #3a2e00; max-width: 1560px; }
+    #s07-human-num { position: relative; display: inline-block; font-weight: 900; font-variant-numeric: tabular-nums; }
+    #s07-human-ul { position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; border-radius: 3px; background: #c2412d; }
+    #s07-human-reply { display: flex; gap: 16px; margin-top: 34px; }
+    #s07-human-field { position: relative; flex: 1; height: 84px; box-sizing: border-box; border: 2px solid #3a2e00; border-radius: 8px;
+      background: #fffbea; padding: 0 24px; display: flex; align-items: center; font-size: 30px; color: rgba(58,46,0,.6); }
+    #s07-human-caret { width: 3px; height: 40px; background: #172429; margin-right: 6px; opacity: 0; }
+    #s07-human-send { height: 84px; box-sizing: border-box; padding: 0 40px; border-radius: 8px; background: #172429; color: #ffffff;
+      border: 2px solid #172429; font-weight: 700; font-size: 32px; display: flex; align-items: center; white-space: nowrap; }
+  </style>
+
+  <div id="root" data-composition-id="s07-human" data-width="1920" data-height="1080">
+    <svg id="s07-human-noise" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <filter id="s07-human-fib"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/></filter>
+      <rect width="1920" height="1080" filter="url(#s07-human-fib)"/>
+    </svg>
+
+    <h1 id="s07-human-title">Only a draft.</h1>
+    <p id="s07-human-kicker"><span>A</span> <span>person</span> <span>approves</span> <span>it.</span></p>
+
+    <div id="s07-human-panel">
+      <h2 id="s07-human-ph">Orders waiting for a buyer</h2>
+      <div id="s07-human-shotwrap">
+        <img id="s07-human-shot" src="assets/screens/a/el_orders.png" alt="">
+        <div id="s07-human-dim1"></div>
+        <div id="s07-human-hover"></div>
+        <div id="s07-human-acts"></div>
+        <div id="s07-human-badge">
+          <div id="s07-human-pill">
+            <svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2b7a57" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Approved</span>
+          </div>
+        </div>
+        <div id="s07-human-tint2"></div>
+      </div>
+    </div>
+
+    <svg id="s07-human-cursor" data-layout-allow-overflow viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 2 L3 25 L9 19.5 L13 28.5 L17 26.8 L13.2 18 L21.5 18 Z" fill="#172429" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+
+    <h1 id="s07-human-title2"><span>The</span> <span>desk</span> <span>stops</span> <span>and</span> <span>asks</span></h1>
+    <section id="s07-human-card">
+      <h2 id="s07-human-ch">The orchestrator stopped to ask you</h2>
+      <div id="s07-human-meta">
+        <span id="s07-human-agent"><i></i>Critic</span>
+        <span id="s07-human-run">run-e28b48c5</span>
+      </div>
+      <p id="s07-human-q">Reported on-hand is <span id="s07-human-num">303,606<span id="s07-human-ul"></span></span> units, which would mean no order is needed. Verify first, or proceed?</p>
+      <div id="s07-human-reply">
+        <div id="s07-human-field"><div id="s07-human-caret"></div>Your answer, e.g. go ahead but cap FOODS_3 at the q90</div>
+        <div id="s07-human-send">Send answer</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // anchors (local = global - 82.90): draft 1.10, person 2.10, approves 2.47, And 3.61,
+    // critic 4.10, can't 5.29, stops 6.47, asks 7.01
+
+    // initial states (phase B hidden)
+    tl.set("#s07-human-ul", { scaleX: 0, transformOrigin: "0% 50%" }, 0);
+    tl.set("#s07-human-cursor", { x: 1960, y: 1120 }, 0);
+
+    // ---- phase A: the real orders panel is there from frame 0, settles
+    tl.fromTo("#s07-human-panel", { y: 28 }, { y: 0, duration: 0.6, ease: "power3.out" }, 0);
+    // "draft" -> title blurs in and stays
+    tl.fromTo("#s07-human-title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out" }, 1.0);
+    // "person" -> the other order steps back, the cursor travels to the 31,884 row
+    tl.fromTo("#s07-human-kicker span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.08, ease: "power3.out" }, 2.0);
+    tl.set("#s07-human-dim1", { opacity: 0.7 }, 0);
+    tl.fromTo("#s07-human-cursor", { x: 1960, y: 1120 }, { x: 1534, y: 676, duration: 0.6, ease: "expo.inOut" }, 1.75);
+    tl.fromTo("#s07-human-hover", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power3.out" }, 2.25);
+    // "approves" -> click, the row turns green
+    tl.fromTo("#s07-human-cursor", { scale: 1 }, { scale: 0.86, transformOrigin: "0% 0%", duration: 0.07, ease: "power2.in" }, 2.40);
+    tl.to("#s07-human-cursor", { scale: 1, transformOrigin: "0% 0%", duration: 0.14, ease: "power3.out" }, 2.47);
+    tl.to("#s07-human-hover", { opacity: 0, duration: 0.05 }, 2.50);
+    tl.fromTo("#s07-human-acts", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power3.out" }, 2.50);
+    tl.fromTo("#s07-human-badge", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power3.out" }, 2.50);
+    tl.fromTo("#s07-human-pill", { scale: 0.9 }, { scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 2.50);
+    tl.fromTo("#s07-human-tint2", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power3.out" }, 2.52);
+    tl.to("#s07-human-cursor", { x: 1610, y: 800, duration: 0.5, ease: "power3.out" }, 2.75);
+
+    // ---- "And" -> phase A leaves
+    tl.to(["#s07-human-title", "#s07-human-kicker"], { opacity: 0, filter: "blur(6px)", duration: 0.2, ease: "power2.in" }, 3.36);
+    tl.to("#s07-human-panel", { y: -70, opacity: 0, duration: 0.3, ease: "power2.in" }, 3.38);
+    tl.to("#s07-human-cursor", { opacity: 0, duration: 0.2, ease: "power2.in" }, 3.36);
+
+    // ---- phase B: the question card (the product's needs-you card, run-e28b48c5)
+    tl.fromTo("#s07-human-card", { opacity: 0, y: 60, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" }, 3.66);
+    // "critic" -> the Critic chip
+    tl.fromTo("#s07-human-agent", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 4.05);
+    tl.fromTo("#s07-human-run", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.18);
+    // "can't explain" -> red underline under the number
+    tl.fromTo("#s07-human-ul", { scaleX: 0 }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.6, ease: "power3.out" }, 5.20);
+    tl.fromTo("#s07-human-num", { color: "#3a2e00" }, { color: "#c2412d", duration: 0.3, ease: "power3.out" }, 5.25);
+    // "stops" -> title, word by word
+    tl.fromTo("#s07-human-title2 span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.09, ease: "power3.out" }, 6.25);
+    // "asks" -> the reply field takes focus
+    tl.fromTo("#s07-human-field", { boxShadow: "0 0 0 0px rgba(23,36,41,0)" }, { boxShadow: "0 0 0 5px rgba(23,36,41,1)", duration: 0.25, ease: "power3.out" }, 7.0);
+    tl.fromTo("#s07-human-caret", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 7.05);
+    tl.set({}, {}, 8.35);
+
+    window.__timelines["s07-human"] = tl;
+  </script>
+</template>

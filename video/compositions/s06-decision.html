@@ -1,0 +1,140 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s06-decision-noise { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: .05; }
+    .s06-panel { position: absolute; background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); }
+    #s06-decision-ruler { left: 96px; top: 230px; width: 1728px; height: 620px; transform-origin: 50% 0%; }
+    #s06-decision-title { position: absolute; left: 48px; top: 36px; font-size: 32px; font-weight: 700; color: #5f6d72; white-space: nowrap; }
+    #s06-decision-title b { color: #172429; }
+    #s06-decision-line { position: absolute; left: 120px; top: 318px; width: 1488px; height: 4px; background: #d6dad3; border-radius: 2px; }
+    #s06-decision-band { position: absolute; left: 455px; top: 294px; width: 855px; height: 52px; background: rgba(47,109,181,.16); transform-origin: 0% 50%; }
+    .s06-tick { position: absolute; top: 280px; width: 5px; height: 80px; background: #2f6db5; border-radius: 2px; }
+    .s06-num { position: absolute; top: 376px; width: 400px; text-align: center; font-weight: 900; font-size: 50px; font-variant-numeric: tabular-nums; color: #172429; }
+    .s06-sub { position: absolute; top: 440px; width: 400px; text-align: center; font-size: 32px; color: #5f6d72; }
+    #s06-decision-tag { position: absolute; left: 0; top: 104px; width: 560px; height: 216px; }
+    #s06-decision-tag svg { position: absolute; left: 0; top: 0; width: 560px; height: 116px; overflow: visible; }
+    #s06-decision-stem { position: absolute; left: 277px; top: 116px; width: 6px; height: 104px; background: #3a2e00; border-radius: 3px; }
+    #s06-decision-tagtext { position: absolute; left: 82px; top: 0; height: 116px; line-height: 116px; font-size: 52px; color: #3a2e00; white-space: nowrap; }
+    #s06-decision-tagtext span { font-weight: 700; }
+    #s06-decision-tagnum { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .s06-brk { position: absolute; top: 512px; height: 16px; border: 4px solid #33444b; border-top: none; border-radius: 0 0 6px 6px; transform-origin: 50% 0%; }
+    .s06-brktxt { position: absolute; top: 536px; text-align: center; font-size: 34px; font-weight: 700; color: #172429; white-space: nowrap; }
+    #s06-decision-cat { left: 96px; top: 566px; width: 1728px; height: 418px; }
+    #s06-decision-cathead { position: absolute; left: 48px; top: 30px; font-size: 38px; font-weight: 700; color: #172429; white-space: nowrap; }
+    #s06-decision-catsub { position: absolute; left: 48px; top: 80px; font-size: 30px; color: #5f6d72; white-space: nowrap; }
+    .s06-row { position: absolute; left: 0; width: 1728px; height: 84px; }
+    .s06-rname { position: absolute; left: 48px; top: 18px; font-size: 40px; font-weight: 700; color: #172429; }
+    .s06-track { position: absolute; left: 400px; top: 34px; width: 900px; height: 16px; background: #eceee9; border-radius: 8px; }
+    .s06-bar { position: absolute; left: 400px; top: 34px; height: 16px; background: #33444b; border-radius: 8px; transform-origin: 0% 50%; }
+    .s06-ctag { position: absolute; top: 10px; width: 170px; height: 64px; }
+    .s06-ctag svg { position: absolute; left: 0; top: 0; width: 170px; height: 64px; overflow: visible; }
+    .s06-ctag div { position: absolute; left: 40px; top: 0; height: 64px; line-height: 64px; font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums; color: #172429; }
+    .s06-why { position: absolute; left: 1470px; top: 12px; font-family: "Archivo Black", sans-serif; font-size: 46px; letter-spacing: -0.02em; }
+    #s06-decision-desk { left: 115px; top: 96px; width: 1690px; height: 888px; overflow: hidden; }
+    #s06-decision-shot { position: absolute; left: -1310px; top: 0; width: 3200px; height: 4344px; }
+    #s06-decision-hl { position: absolute; left: 36px; top: 652px; width: 1612px; height: 74px; background: rgba(51,68,75,.08); border-left: 6px solid #33444b; transform-origin: 0% 50%; }
+    #s06-decision-b1, #s06-decision-b2, #s06-decision-t1, #s06-decision-t2, #s06-decision-tag, #s06-decision-cat, #s06-decision-desk { opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s06-decision" data-width="1920" data-height="1080">
+    <svg id="s06-decision-noise" viewBox="0 0 1920 1080"><filter id="s06-decision-fib"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6"/></filter><rect width="1920" height="1080" filter="url(#s06-decision-fib)"/></svg>
+
+    <div id="s06-decision-ruler" class="s06-panel">
+      <div id="s06-decision-title">The desk's decision · <b>CA_3 FOODS_3, next 10 days</b></div>
+      <div id="s06-decision-line"></div>
+      <div id="s06-decision-band"></div>
+      <div class="s06-tick" style="left:453px"></div>
+      <div class="s06-tick" style="left:1308px"></div>
+      <div class="s06-num" id="s06-decision-n1" style="left:255px">27,602</div>
+      <div class="s06-sub" id="s06-decision-s1" style="left:255px">median demand</div>
+      <div class="s06-num" id="s06-decision-n2" style="left:1110px">36,794</div>
+      <div class="s06-sub" id="s06-decision-s2" style="left:1110px">9 in 10 stay below</div>
+      <div class="s06-brk" id="s06-decision-b1" style="left:463px;width:382px"></div>
+      <div class="s06-brktxt" id="s06-decision-t1" style="left:454px;width:400px">15.5% above median</div>
+      <div class="s06-brk" id="s06-decision-b2" style="left:861px;width:441px"></div>
+      <div class="s06-brktxt" id="s06-decision-t2" style="left:881px;width:400px">13.4% below q90</div>
+      <div id="s06-decision-tag">
+        <svg viewBox="0 0 560 116"><path d="M16 2H486a10 10 0 0 1 7.5 3.4L552 52.2a9 9 0 0 1 0 11.6L493.5 110.6a10 10 0 0 1-7.5 3.4H16A14 14 0 0 1 2 100V16A14 14 0 0 1 16 2z" fill="#ffd23f" stroke="#3a2e00" stroke-width="3"/><circle cx="44" cy="58" r="15" fill="#172429"/><path d="M44 58V47M44 58l8 4.6" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+        <div id="s06-decision-tagtext"><span>Order </span><span id="s06-decision-tagnum">24,600</span></div>
+        <div id="s06-decision-stem"></div>
+      </div>
+    </div>
+
+    <div id="s06-decision-cat" class="s06-panel">
+      <div id="s06-decision-cathead">Critical ratio, by category</div>
+      <div id="s06-decision-catsub">how often the shelf should not run out</div>
+      <div class="s06-row" id="s06-decision-r1" style="top:140px">
+        <div class="s06-rname">FOODS</div><div class="s06-track"></div>
+        <div class="s06-bar" id="s06-decision-bar1" style="width:639px"></div>
+        <div class="s06-ctag" id="s06-decision-c1" style="left:1055px"><svg viewBox="0 0 170 64"><path d="M10 2H138a6 6 0 0 1 4.4 2L166 29a4.5 4.5 0 0 1 0 6L142.4 60a6 6 0 0 1-4.4 2H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#fff" stroke="#172429" stroke-width="3"/><circle cx="20" cy="32" r="6" fill="#172429"/></svg><div>0.71</div></div>
+        <div class="s06-why" id="s06-decision-w1" style="color:#c2412d">spoils</div>
+      </div>
+      <div class="s06-row" id="s06-decision-r2" style="top:230px">
+        <div class="s06-rname">HOUSEHOLD</div><div class="s06-track"></div>
+        <div class="s06-bar" id="s06-decision-bar2" style="width:810px"></div>
+        <div class="s06-ctag" id="s06-decision-c2" style="left:1226px"><svg viewBox="0 0 170 64"><path d="M10 2H138a6 6 0 0 1 4.4 2L166 29a4.5 4.5 0 0 1 0 6L142.4 60a6 6 0 0 1-4.4 2H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#fff" stroke="#172429" stroke-width="3"/><circle cx="20" cy="32" r="6" fill="#172429"/></svg><div>0.90</div></div>
+        <div class="s06-why" id="s06-decision-w2" style="color:#2b7a57">keeps</div>
+      </div>
+      <div class="s06-row" id="s06-decision-r3" style="top:320px">
+        <div class="s06-rname">HOBBIES</div><div class="s06-track"></div>
+        <div class="s06-bar" id="s06-decision-bar3" style="width:801px"></div>
+        <div class="s06-ctag" id="s06-decision-c3" style="left:1217px"><svg viewBox="0 0 170 64"><path d="M10 2H138a6 6 0 0 1 4.4 2L166 29a4.5 4.5 0 0 1 0 6L142.4 60a6 6 0 0 1-4.4 2H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#fff" stroke="#172429" stroke-width="3"/><circle cx="20" cy="32" r="6" fill="#172429"/></svg><div>0.89</div></div>
+        <div class="s06-why" id="s06-decision-w3" style="color:#2b7a57">keeps</div>
+      </div>
+    </div>
+
+    <div id="s06-decision-desk" class="s06-panel">
+      <img id="s06-decision-shot" src="assets/screens/a/desk_run_full.png" alt="">
+      <div id="s06-decision-hl"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const X0 = 120, V0 = 24000, PX = 1488 / 16000, STEM = 280;
+    const tagEl = document.getElementById("s06-decision-tag");
+    const tagNum = document.getElementById("s06-decision-tagnum");
+    function placeTag(v) {
+      gsap.set(tagEl, { x: X0 + (v - V0) * PX - STEM });
+      tagNum.textContent = Math.round(v).toLocaleString("en-US");
+    }
+    const tagVal = { v: 26000 };
+    placeTag(tagVal.v);
+
+    gsap.set("#s06-decision-shot", { y: -470 });
+
+    // 0.0 - the ruler is already there, the forecast band fills in
+    tl.fromTo("#s06-decision-band", { scaleX: 0.04 }, { scaleX: 1, duration: 0.9, ease: "power3.out" }, 0.05);
+
+    // 1.14 "orders" -> the yellow tag slides along the ruler, counting, lands on 31,884 ("eighty-four" 3.41)
+    tl.fromTo(tagEl, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power3.out" }, 0.8);
+    tl.fromTo(tagVal, { v: 26000 }, { v: 31884, duration: 2.2, ease: "expo.inOut", onUpdate: () => placeTag(tagVal.v) }, 1.2);
+
+    // 6.97 "median"
+    tl.fromTo("#s06-decision-b1", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 6.95);
+    tl.fromTo("#s06-decision-t1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 7.05);
+    // 8.80 "worst case"
+    tl.fromTo("#s06-decision-b2", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 8.78);
+    tl.fromTo("#s06-decision-t2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 8.88);
+
+    // 10.0 "On purpose" -> small labels leave, the ruler moves up to make room
+    tl.to(["#s06-decision-title", ".s06-sub", ".s06-brk", ".s06-brktxt"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 10.0);
+    tl.to("#s06-decision-ruler", { y: -134, scale: 0.7, duration: 0.6, ease: "expo.inOut" }, 10.25);
+    tl.fromTo("#s06-decision-cat", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.inOut" }, 10.4);
+
+    // 11.77 "food" FOODS 0.71 spoils; 12.30 "costs a store" HOUSEHOLD; 12.9 HOBBIES
+    [[1, 11.6], [2, 12.3], [3, 12.9]].forEach(([i, t]) => {
+      tl.fromTo("#s06-decision-bar" + i, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, t);
+      tl.fromTo("#s06-decision-c" + i, { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, t + 0.35);
+      tl.fromTo("#s06-decision-w" + i, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, t + 0.55);
+    });
+
+    // 16.0 "follows that trade-off" -> cut to the real desk: the decision card
+    tl.to(["#s06-decision-ruler", "#s06-decision-cat"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 15.75);
+    tl.fromTo("#s06-decision-desk", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 16.0);
+    // 17.23 "category by category" -> scroll to the ruler and the per-category table
+    tl.fromTo("#s06-decision-shot", { y: -470 }, { y: -1480, duration: 0.6, ease: "expo.inOut" }, 17.1);
+    tl.fromTo("#s06-decision-hl", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 17.75);
+    tl.set({}, {}, 18.85);
+
+    window.__timelines["s06-decision"] = tl;
+  </script>
+</template>

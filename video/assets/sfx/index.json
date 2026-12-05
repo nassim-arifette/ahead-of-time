@@ -1,0 +1,56 @@
+{
+ "whoosh1": {
+  "file": "assets/sfx/whoosh1.mp3",
+  "dur": 1.423,
+  "peak": 0.45,
+  "desc": "A quick, airy synthesized whoosh rapidly sweeps past."
+ },
+ "whoosh2": {
+  "file": "assets/sfx/whoosh2.mp3",
+  "dur": 1.423,
+  "peak": 0.45,
+  "desc": "A quick, airy synthesized whoosh rapidly sweeps past."
+ },
+ "pop": {
+  "file": "assets/sfx/pop.mp3",
+  "dur": 0.576,
+  "peak": 0.05,
+  "desc": "A quick, bright popping sound with a slightly hollow tone, resembling a clean di"
+ },
+ "click": {
+  "file": "assets/sfx/click.mp3",
+  "dur": 0.288,
+  "peak": 0.24,
+  "desc": "Two sharp, high-frequency mechanical clicks in quick succession, resembling a co"
+ },
+ "stamp": {
+  "file": "assets/sfx/stamp.mp3",
+  "dur": 1.2,
+  "peak": 0.835,
+  "desc": "A short rustling sound resembling thick paper or stiff material being quickly cr"
+ },
+ "printer": {
+  "file": "assets/sfx/printer.mp3",
+  "dur": 0.24,
+  "peak": 0.09,
+  "desc": "A very brief, sharp click."
+ },
+ "riser": {
+  "file": "assets/sfx/riser.mp3",
+  "dur": 5.387,
+  "peak": 2.03,
+  "desc": "A short, gritty scrape builds into a massive, heavy burst, followed by a fading "
+ },
+ "tick": {
+  "file": "assets/sfx/tick.mp3",
+  "dur": 7.778,
+  "peak": 6.06,
+  "desc": "A steady, rhythmic mechanical ticking alternating between two distinct clicking "
+ },
+ "rewind": {
+  "file": "assets/sfx/rewind.mp3",
+  "dur": 1.79,
+  "peak": 1.695,
+  "desc": "A rapid, stuttering descending electronic sweep with a zipping, tape-rewind text"
+ }
+}

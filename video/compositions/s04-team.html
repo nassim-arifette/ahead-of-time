@@ -1,0 +1,167 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s04-team-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; }
+
+    /* ---------- phase 1: the data ---------- */
+    #s04-team-p1 { position: absolute; inset: 0; }
+    #s04-team-eyebrow { position: absolute; left: 96px; top: 236px; width: 1040px; font-weight: 700; font-size: 44px; line-height: 1.2; }
+    .s04-team-w { color: #b9c1bd; }
+    #s04-team-count { position: absolute; left: 90px; top: 360px; font-weight: 900; font-size: 176px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #s04-team-rows { position: absolute; left: 96px; top: 574px; font-weight: 700; font-size: 56px; line-height: 1.1; color: #33444b; white-space: nowrap; }
+    #s04-team-live { position: absolute; left: 96px; top: 650px; font-weight: 700; font-size: 56px; line-height: 1.1; color: #33444b; white-space: nowrap; }
+    #s04-team-live b { font-weight: 900; color: #172429; }
+    #s04-team-table { position: absolute; left: 1200px; top: 150px; width: 624px; height: 780px; background: #fff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); overflow: hidden; }
+    #s04-team-thead { height: 92px; display: flex; align-items: center; padding: 0 36px; border-bottom: 1px solid #d6dad3; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 30px; }
+    .s04-team-tr { height: 62px; display: flex; align-items: center; padding: 0 36px; border-bottom: 1px solid #eceee9; font-size: 30px; }
+    .s04-team-tr .id { width: 200px; font-family: "JetBrains Mono", monospace; font-size: 30px; color: #172429; }
+    .s04-team-tr .st { color: #5f6d72; }
+    #s04-team-tcols { height: 58px; font-weight: 700; color: #5f6d72; }
+    #s04-team-tcols .id { font-family: "Inter", sans-serif; color: #5f6d72; }
+
+    /* ---------- phase 2: the plan ---------- */
+    #s04-team-left { position: absolute; left: 96px; top: 173px; width: 480px; height: 735px; opacity: 0; }
+    #s04-team-who { font-weight: 900; font-size: 56px; line-height: 1.05; letter-spacing: -0.01em; }
+    #s04-team-how { margin-top: 18px; font-weight: 400; font-size: 36px; line-height: 1.25; }
+    #s04-team-sep { position: absolute; left: 0; top: 300px; width: 480px; height: 1px; background: #d6dad3; }
+    .s04-team-agent { position: absolute; left: 0; top: 340px; width: 480px; padding-left: 24px; border-left: 4px solid #172429; opacity: 0; box-sizing: border-box; }
+    .s04-team-agent .nm { font-weight: 900; font-size: 56px; line-height: 1.05; }
+    .s04-team-agent .ph { margin-top: 14px; font-weight: 700; font-size: 40px; line-height: 1.22; }
+    #s04-team-foot { position: absolute; left: 0; bottom: 0; width: 480px; font-weight: 700; font-size: 30px; line-height: 1.3; color: #5f6d72; }
+    #s04-team-foot span { font-variant-numeric: tabular-nums; color: #33444b; }
+
+    #s04-team-panel { position: absolute; left: 620px; top: 173px; width: 1204px; height: 735px; background: #fff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); overflow: hidden; opacity: 0; box-sizing: border-box; }
+    #s04-team-plan, #s04-team-ghost { position: absolute; left: 0; top: 0; width: 1202px; height: 733px; }
+    #s04-team-ghost { opacity: .16; background: url("assets/screens/a/el_plan.png") 0 0 / 100% 100% no-repeat; }
+    #s04-team-hl { position: absolute; left: 16px; top: 0; width: 1170px; height: 100px; background: rgba(23,36,41,.08); border-left: 4px solid #1f8a8a; border-radius: 4px; opacity: 0; transform-origin: 50% 0%; }
+  </style>
+
+  <div id="root" data-composition-id="s04-team" data-width="1920" data-height="1080">
+    <svg id="s04-team-noise" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+      <filter id="s04-team-fibre"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s04-team-fibre)"/>
+    </svg>
+
+    <div id="s04-team-p1" data-layout-allow-overflow>
+      <div id="s04-team-eyebrow"><span class="s04-team-w">All</span> <span class="s04-team-w">the</span> <span class="s04-team-w">sales</span> <span class="s04-team-w">of</span> <span class="s04-team-w">ten</span> <span class="s04-team-w">Walmart</span> <span class="s04-team-w">stores</span></div>
+      <div id="s04-team-count">0</div>
+      <div id="s04-team-rows">rows,</div>
+      <div id="s04-team-live">live in <b>ClickHouse</b></div>
+
+      <div id="s04-team-table">
+        <div id="s04-team-thead">aot.m5_sales</div>
+        <div class="s04-team-tr" id="s04-team-tcols"><div class="id">store_id</div><div>state</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">CA_1</div><div class="st">California</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">CA_2</div><div class="st">California</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">CA_3</div><div class="st">California</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">CA_4</div><div class="st">California</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">TX_1</div><div class="st">Texas</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">TX_2</div><div class="st">Texas</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">TX_3</div><div class="st">Texas</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">WI_1</div><div class="st">Wisconsin</div></div>
+        <div class="s04-team-tr s04-team-sr"><div class="id">WI_2</div><div class="st">Wisconsin</div></div>
+        <div class="s04-team-tr s04-team-sr" style="border-bottom:0"><div class="id">WI_3</div><div class="st">Wisconsin</div></div>
+      </div>
+    </div>
+
+    <div id="s04-team-left">
+      <div id="s04-team-who">Mistral Large 4</div>
+      <div id="s04-team-how"><span class="s04-team-w s04-team-hw">writes</span> <span class="s04-team-w s04-team-hw">the</span> <span class="s04-team-w s04-team-hw">plan,</span> <span class="s04-team-w s04-team-hw">then</span> <span class="s04-team-w s04-team-hw">hands</span> <span class="s04-team-w s04-team-hw">each</span> <span class="s04-team-w s04-team-hw">job</span> <span class="s04-team-w s04-team-hw">to</span> <span class="s04-team-w s04-team-hw">an</span> <span class="s04-team-w s04-team-hw">agent.</span></div>
+      <div id="s04-team-sep"></div>
+
+      <div class="s04-team-agent" id="s04-team-a0" style="border-left-color:#1f8a8a"><div class="nm" style="color:#1f8a8a">Data</div><div class="ph"><span class="s04-team-w">Reads</span> <span class="s04-team-w">the</span> <span class="s04-team-w">sales</span> <span class="s04-team-w">history</span> <span class="s04-team-w">in</span> <span class="s04-team-w">SQL.</span></div></div>
+      <div class="s04-team-agent" id="s04-team-a1" style="border-left-color:#2f6db5"><div class="nm" style="color:#2f6db5">Forecast</div><div class="ph"><span class="s04-team-w">Forecasts</span> <span class="s04-team-w">demand</span> <span class="s04-team-w">with</span> <span class="s04-team-w">Timestral.</span></div></div>
+      <div class="s04-team-agent" id="s04-team-a2" style="border-left-color:#7a4fd0"><div class="nm" style="color:#7a4fd0">Planner</div><div class="ph"><span class="s04-team-w">Turns</span> <span class="s04-team-w">the</span> <span class="s04-team-w">forecast</span> <span class="s04-team-w">into</span> <span class="s04-team-w">an</span> <span class="s04-team-w">order.</span></div></div>
+      <div class="s04-team-agent" id="s04-team-a3" style="border-left-color:#c2412d"><div class="nm" style="color:#c2412d">Critic</div><div class="ph"><span class="s04-team-w">Checks</span> <span class="s04-team-w">that</span> <span class="s04-team-w">order</span> <span class="s04-team-w">against</span> <span class="s04-team-w">past</span> <span class="s04-team-w">events.</span></div></div>
+      <div class="s04-team-agent" id="s04-team-a4" style="border-left-color:#2b7a57"><div class="nm" style="color:#2b7a57">Drafter</div><div class="ph"><span class="s04-team-w">Writes</span> <span class="s04-team-w">it</span> <span class="s04-team-w">up.</span></div></div>
+
+      <div id="s04-team-foot"><span>59,181,090</span> rows in ClickHouse</div>
+    </div>
+
+    <div id="s04-team-panel">
+      <div id="s04-team-ghost"></div>
+      <img id="s04-team-plan" src="assets/screens/a/el_plan.png" alt="Plan written by Mistral Large 4">
+      <div id="s04-team-hl"></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const P = "#s04-team-";
+    const INK = "#172429";
+
+    // a word turns from grey to ink on its spoken word (scene-local seconds = global - 33.30)
+    function lightWords(sel, times) {
+      const ws = document.querySelectorAll(sel);
+      times.forEach((t, i) => {
+        const el = ws[i];
+        if (el) tl.to(el, { color: INK, duration: 0.07, ease: "none" }, t);
+      });
+    }
+
+    // ---------- phase 1: ten stores, 59,181,090 rows, ClickHouse ----------
+    lightWords(P + "eyebrow .s04-team-w", [0.18, 0.47, 0.59, 0.97, 1.09, 1.38, 1.86]);
+
+    // the ten stores are listed from the first frame, faint; they come up in turn on "ten Walmart stores"
+    tl.fromTo(".s04-team-sr", { opacity: 0.22 },
+      { opacity: 1, duration: 0.3, ease: "power2.out", stagger: 0.07 }, 1.09);
+
+    const cnt = { v: 0 };
+    const cEl = document.querySelector(P + "count");
+    const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    tl.fromTo(P + "count", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 2.4);
+    tl.fromTo(cnt, { v: 0 }, { v: 59181090, duration: 0.85, ease: "power4.out",
+      onUpdate: () => { cEl.textContent = fmt(cnt.v); } }, 2.45);
+
+    tl.fromTo(P + "rows", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 3.49);
+    tl.fromTo(P + "live", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 4.04);
+
+    // ---------- camera pans right to the plan ----------
+    // one camera: the data world and the plan world travel together, one frame-width, no cross-fade
+    tl.fromTo(P + "p1", { x: 0 }, { x: -1920, duration: 0.6, ease: "expo.inOut" }, 5.45);
+    tl.set(P + "p1", { opacity: 0 }, 6.1);
+    tl.fromTo([P + "panel", P + "left"], { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.6, ease: "expo.inOut" }, 5.45);
+
+    // "writes a plan": the real plan is written top to bottom
+    tl.fromTo(P + "plan", { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "power2.inOut" }, 6.9);
+    lightWords(".s04-team-hw", [7.14, 7.50, 7.58, 8.19, 8.45, 8.80, 9.08, 9.36, 9.48, 9.59]);
+
+    // ---------- the five agents, each on its spoken word ----------
+    // agent rows inside the 1204 x 735 panel (screenshot 1052 x 642 scaled 1.1445x)
+    const rows = [
+      { y: 34,  h: 147, c: "#1f8a8a" },
+      { y: 195, h: 149, c: "#2f6db5" },
+      { y: 357, h: 105, c: "#7a4fd0" },
+      { y: 472, h: 105, c: "#c2412d" },
+      { y: 588, h: 106, c: "#2b7a57" }
+    ];
+    const beats = [
+      { at: 10.86, words: [10.86, 11.13, 11.25, 11.63, 12.00, 12.17] }, // reads ... SQL
+      { at: 13.66, words: [13.66, 14.37, 14.81, 14.99] },               // forecasts ... Timestral
+      { at: 16.26, words: [16.26, 16.59, 16.70, 17.24, 17.48, 17.61] }, // turns ... order
+      { at: 18.76, words: [19.17, 19.51, 19.75, 20.11, 20.51, 20.87] }, // critic: checks ... events
+      { at: 22.81, words: [23.24, 23.52, 23.66] }                       // drafter: write it up
+    ];
+
+    const hl = P + "hl";
+    beats.forEach((b, i) => {
+      const r = rows[i];
+      const a = P + "a" + i;
+      if (i === 0) {
+        tl.fromTo(hl, { y: r.y, scaleY: r.h / 100, opacity: 0, borderLeftColor: r.c },
+          { y: r.y, scaleY: r.h / 100, opacity: 1, duration: 0.45, ease: "power3.out" }, b.at - 0.15);
+      } else {
+        const p = rows[i - 1];
+        tl.fromTo(hl, { y: p.y, scaleY: p.h / 100, borderLeftColor: p.c },
+          { y: r.y, scaleY: r.h / 100, borderLeftColor: r.c, duration: 0.6, ease: "expo.inOut", immediateRender: false }, b.at - 0.4);
+        tl.fromTo(P + "a" + (i - 1), { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in", immediateRender: false }, b.at - 0.4);
+      }
+      tl.fromTo(a, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, b.at - 0.15);
+      lightWords(a + " .s04-team-w", b.words);
+    });
+
+    tl.set({}, {}, 24.45);
+    window.__timelines["s04-team"] = tl;
+  </script>
+</template>

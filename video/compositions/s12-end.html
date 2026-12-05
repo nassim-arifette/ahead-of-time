@@ -1,0 +1,184 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s12-end-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; pointer-events: none; }
+
+    #s12-end-title { position: absolute; left: 96px; top: 96px; margin: 0; font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 96px; line-height: 1.05; letter-spacing: -0.02em; color: #172429; white-space: nowrap; }
+    #s12-end-title span { display: inline-block; opacity: 0; }
+
+    #s12-end-panel { position: absolute; left: 96px; top: 250px; width: 1040px; height: 620px; background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); }
+    #s12-end-chart { position: absolute; left: 96px; top: 250px; width: 1040px; height: 620px; overflow: visible; }
+    .s12-end-axis { font-family: "Inter", sans-serif; font-size: 30px; fill: #5f6d72; font-variant-numeric: tabular-nums; }
+    .s12-end-head { font-family: "Inter", sans-serif; font-size: 30px; font-weight: 700; fill: #172429; }
+
+    #s12-end-readout { position: absolute; left: 1216px; top: 330px; width: 608px; white-space: nowrap; }
+    #s12-end-rlabel { margin-bottom: 10px; font-size: 30px; font-weight: 700; color: #2f6db5; opacity: 0; }
+    .s12-end-num { display: block; font-weight: 900; font-size: 104px; line-height: 1.05; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: #172429; opacity: 0; }
+    .s12-end-num small { font-size: 52px; font-weight: 700; color: #5f6d72; margin-right: 18px; letter-spacing: 0; }
+
+    #s12-end-slate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #172429; clip-path: circle(0px at 300px 480px); }
+    #s12-end-markwrap { position: absolute; left: 150px; top: 330px; width: 300px; height: 300px; opacity: 0; }
+    #s12-end-mark { position: absolute; left: 0; top: 0; width: 300px; height: 300px; overflow: visible; }
+
+    #s12-end-word { position: absolute; left: 486px; top: 398px; margin: 0; font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 150px; line-height: 1; letter-spacing: -0.02em; color: #eceee9; white-space: nowrap; clip-path: inset(0% 100% -10% 0%); }
+    #s12-end-rule { position: absolute; left: 492px; top: 584px; width: 1180px; height: 2px; background: rgba(236,238,233,.22); }
+    #s12-end-tagline { position: absolute; left: 492px; top: 616px; margin: 0; font-size: 44px; font-weight: 700; line-height: 1.2; color: #eceee9; white-space: nowrap; }
+    #s12-end-tagline span { display: inline-block; opacity: 0; }
+    #s12-end-tagline span + span { margin-left: 16px; }
+    #s12-end-url { position: absolute; left: 492px; top: 700px; margin: 0; font-family: "JetBrains Mono", monospace; font-size: 30px; line-height: 1.2; color: rgba(236,238,233,.72); white-space: nowrap; opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="s12-end" data-width="1920" data-height="1080">
+    <svg id="s12-end-noise" viewBox="0 0 1920 1080" data-layout-ignore>
+      <filter id="s12-end-fibre"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s12-end-fibre)"/>
+    </svg>
+
+    <h1 id="s12-end-title"><span>A</span> <span>forecast</span> <span>gives</span> <span>you</span> <span>a</span> <span>range.</span></h1>
+
+    <div id="s12-end-panel"></div>
+    <div id="s12-end-slate"><svg id="s12-end-slatenoise" viewBox="0 0 1920 1080" width="1920" height="1080" style="position:absolute;left:0;top:0;opacity:.06" data-layout-ignore><rect width="1920" height="1080" filter="url(#s12-end-fibre)"/></svg></div>
+    <svg id="s12-end-chart" viewBox="0 0 1040 620">
+      <defs>
+        <clipPath id="s12-end-clip"><rect id="s12-end-clip-r" x="120" y="60" width="240" height="540"/></clipPath>
+      </defs>
+      <g id="s12-end-frame">
+        <text class="s12-end-head" x="36" y="62">CA_3 FOODS, next 28 days</text>
+        <g id="s12-end-grid"></g>
+        <rect id="s12-end-focus" x="120" y="96" width="314" height="464" fill="rgba(47,109,181,.07)" opacity="0"/>
+      </g>
+      <g id="s12-end-bandg">
+        <g id="s12-end-bandy">
+        <g clip-path="url(#s12-end-clip)">
+          <path id="s12-end-band" fill="rgba(47,109,181,.16)"/>
+          <path id="s12-end-med" fill="none" stroke="#2f6db5" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        </g>
+      </g>
+    </svg>
+
+    <div id="s12-end-readout">
+      <div id="s12-end-rlabel">Next 10 days, units</div>
+      <b class="s12-end-num" id="s12-end-n50"><small>from</small><span id="s12-end-v50">0</span></b>
+      <b class="s12-end-num" id="s12-end-n90"><small>to</small><span id="s12-end-v90">0</span></b>
+    </div>
+
+    <div id="s12-end-markwrap">
+      <svg id="s12-end-mark" viewBox="0 0 32 32">
+        <path d="M5 6.5h15.2a2 2 0 0 1 1.5.7l7.1 7.9a1.4 1.4 0 0 1 0 1.8l-7.1 7.9a2 2 0 0 1-1.5.7H5a2.5 2.5 0 0 1-2.5-2.5V9A2.5 2.5 0 0 1 5 6.5z" fill="#ffd23f"/>
+        <circle cx="11.5" cy="16" r="6" fill="#172429"/>
+        <path id="s12-end-hmin" d="M11.5 16V11.6" stroke="#ffd23f" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+        <path id="s12-end-hhour" d="M11.5 16l3.3 1.9" stroke="#ffd23f" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+        <circle cx="23.6" cy="16" r="1.5" fill="#172429"/>
+      </svg>
+    </div>
+
+    <h1 id="s12-end-word">Ahead of Time</h1>
+    <div id="s12-end-rule"></div>
+    <p id="s12-end-tagline"><span id="s12-end-tg1">Forecast with Timestral.</span><span id="s12-end-tg2">Decide with Mistral.</span></p>
+    <p id="s12-end-url">github.com/nassim-arifette/ahead-of-time</p>
+  </div>
+
+  <script>
+    // Anchors (local = global - 157.40): A 0.14, forecast 0.28, gives 0.80, you 1.00, a 1.13, range 1.23,
+    // Ahead 2.36, Time 2.79, order 4.32, reason 4.94, receipts 6.42. Hold from 5.60 (global 163.0).
+    const tl = gsap.timeline({ paused: true });
+    const NS = "http://www.w3.org/2000/svg";
+
+    // real forecast_209M (CA_3 FOODS_3), daily q10 / q50 / q90, 2016-05-23 .. 2016-06-19
+    const F = [
+      [929,2487,5114],[781,2252,4887],[731,2194,4857],[715,2182,4854],[782,2340,5088],[953,2719,5710],[967,2821,5945],
+      [741,2427,5447],[660,2296,5297],[635,2274,5321],[603,2227,5299],[657,2415,5648],[825,2780,6202],[859,2896,6403],
+      [674,2533,5917],[583,2304,5595],[563,2281,5548],[552,2262,5514],[591,2388,5736],[718,2710,6235],[739,2794,6376],
+      [590,2432,5877],[524,2260,5603],[504,2203,5480],[501,2196,5477],[533,2330,5714],[666,2662,6264],[680,2717,6337]
+    ];
+    const X0 = 120, X1 = 1000, Y0 = 560, YT = 110, VMAX = 6500;
+    const px = i => X0 + (X1 - X0) * i / (F.length - 1);
+    const py = v => Y0 - (Y0 - YT) * v / VMAX;
+    let top = "", bot = "", med = "";
+    F.forEach((r, i) => {
+      top += (i ? "L" : "M") + px(i).toFixed(1) + " " + py(r[2]).toFixed(1);
+      med += (i ? "L" : "M") + px(i).toFixed(1) + " " + py(r[1]).toFixed(1);
+    });
+    for (let i = F.length - 1; i >= 0; i--) bot += "L" + px(i).toFixed(1) + " " + py(F[i][0]).toFixed(1);
+    document.getElementById("s12-end-band").setAttribute("d", top + bot + "Z");
+    document.getElementById("s12-end-med").setAttribute("d", med);
+
+    const grid = document.getElementById("s12-end-grid");
+    [0, 2000, 4000, 6000].forEach(v => {
+      const l = document.createElementNS(NS, "line");
+      l.setAttribute("x1", X0); l.setAttribute("x2", X1); l.setAttribute("y1", py(v)); l.setAttribute("y2", py(v));
+      l.setAttribute("stroke", v ? "#e3e6e0" : "#d6dad3"); l.setAttribute("stroke-width", 2);
+      grid.appendChild(l);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", 100); t.setAttribute("y", py(v) + 10); t.setAttribute("text-anchor", "end");
+      t.setAttribute("class", "s12-end-axis"); t.textContent = v ? (v / 1000) + "k" : "0";
+      grid.appendChild(t);
+    });
+
+    // end card starts hidden until the band becomes the tag
+
+    // 0.00 - 1.10: the band draws on to the right (already a quarter drawn on frame 0)
+    tl.fromTo("#s12-end-clip-r", { attr: { width: 240 } }, { attr: { width: 900 }, duration: 1.1, ease: "power2.out" }, 0);
+
+    // title words land on the spoken words
+    const words = [0.10, 0.24, 0.76, 0.96, 1.09, 1.19];
+    document.querySelectorAll("#s12-end-title span").forEach((s, i) => {
+      tl.fromTo(s, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, words[i]);
+    });
+
+    // "range": the first 10 days light up, the two real 10-day totals count up
+    tl.fromTo("#s12-end-focus", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power3.out" }, 1.2);
+    tl.fromTo("#s12-end-rlabel", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power3.out" }, 0.8);
+    tl.fromTo("#s12-end-n50", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 1.23);
+    tl.fromTo("#s12-end-n90", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 1.36);
+    const cnt = { a: 0, b: 0 };
+    const v50 = document.getElementById("s12-end-v50"), v90 = document.getElementById("s12-end-v90");
+    const fmt = n => Math.round(n).toLocaleString("en-US");
+    tl.fromTo(cnt, { a: 0, b: 0 }, {
+      a: 27602, b: 36794, duration: 0.7, ease: "power3.out",
+      onUpdate: () => { v50.textContent = fmt(cnt.a); v90.textContent = fmt(cnt.b); }
+    }, 1.23);
+
+    // 2.10 - 2.50: title, readout, panel frame leave
+    tl.to("#s12-end-title", { opacity: 0, y: -24, duration: 0.3, ease: "power2.in" }, 2.1);
+    tl.to("#s12-end-readout", { opacity: 0, x: 40, duration: 0.3, ease: "power2.in" }, 2.2);
+    tl.to("#s12-end-frame", { opacity: 0, duration: 0.3, ease: "power2.in" }, 2.2);
+    tl.to("#s12-end-panel", { opacity: 0, scale: 0.97, duration: 0.3, ease: "power2.in" }, 2.2);
+
+    // "Ahead": the range collapses into one point, where the tag is born (mark centre = svg 204,230)
+    // first the range squeezes to one line (one number), then that line pulls into the tag's spot
+    tl.fromTo("#s12-end-bandy", { scaleY: 1, svgOrigin: "204 230" },
+      { scaleY: 0.03, svgOrigin: "204 230", duration: 0.45, ease: "expo.inOut" }, 2.25);
+    tl.fromTo("#s12-end-bandg", { scaleX: 1, svgOrigin: "204 230" },
+      { scaleX: 0.02, svgOrigin: "204 230", duration: 0.45, ease: "expo.inOut" }, 2.45);
+    tl.fromTo("#s12-end-band", { fill: "rgba(47,109,181,.16)" }, { fill: "rgba(47,109,181,.9)", duration: 0.4, ease: "power2.in" }, 2.25);
+    tl.to("#s12-end-bandg", { opacity: 0, duration: 0.12, ease: "power2.in" }, 2.78);
+
+    // the slate ground (world B, as in s03) floods out from the collapse point
+    tl.fromTo("#s12-end-slate", { clipPath: "circle(0px at 300px 480px)" },
+      { clipPath: "circle(1800px at 300px 480px)", duration: 0.65, ease: "expo.inOut" }, 2.5);
+
+    // the tag pops out of the collapsed range and settles as the logo mark
+    tl.fromTo("#s12-end-markwrap", { opacity: 0, scale: 0.2, rotation: -14, transformOrigin: "50% 50%" },
+      { opacity: 1, scale: 1, rotation: 0, transformOrigin: "50% 50%", duration: 0.7, ease: "back.out(1.6)", immediateRender: false }, 2.76);
+    tl.fromTo("#s12-end-hmin", { rotation: -360, svgOrigin: "11.5 16" },
+      { rotation: 0, svgOrigin: "11.5 16", duration: 1.0, ease: "expo.inOut" }, 2.8);
+    tl.fromTo("#s12-end-hhour", { rotation: -30, svgOrigin: "11.5 16" },
+      { rotation: 0, svgOrigin: "11.5 16", duration: 1.0, ease: "expo.inOut" }, 2.8);
+
+    // wordmark wipes in beside it, rule follows
+    tl.fromTo("#s12-end-word", { clipPath: "inset(0% 100% -10% 0%)", x: -40 },
+      { clipPath: "inset(0% 0% -10% 0%)", x: 0, duration: 0.6, ease: "expo.inOut" }, 2.95);
+    tl.fromTo("#s12-end-rule", { scaleX: 0, transformOrigin: "0% 50%" },
+      { scaleX: 1, transformOrigin: "0% 50%", duration: 0.8, ease: "expo.inOut" }, 3.15);
+
+    // "order" / "reason": the two halves of the line; then the repo, all still by 5.95
+    tl.fromTo("#s12-end-tg1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.25);
+    tl.fromTo("#s12-end-tg2", { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.88);
+    tl.fromTo("#s12-end-url", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 5.15);
+
+    tl.set({}, {}, 10.55);
+    window.__timelines["s12-end"] = tl;
+  </script>
+</template>

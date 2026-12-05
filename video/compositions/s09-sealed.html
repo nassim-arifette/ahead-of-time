@@ -1,0 +1,182 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #172429; font-family: "Inter", sans-serif; color: #eceee9; }
+    #s09-sealed-ground { position: absolute; inset: 0; background: #172429; }
+    #s09-sealed-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; }
+
+    /* printer + receipt */
+    #s09-sealed-printer { position: absolute; left: 96px; top: 96px; width: 740px; height: 62px; border-radius: 12px;
+      background: #0e181c; border: 1px solid #2a3a40; box-shadow: 0 18px 40px rgba(0,0,0,.35); z-index: 3; }
+    #s09-sealed-slot { position: absolute; left: 22px; right: 22px; bottom: 12px; height: 8px; border-radius: 4px; background: #05090b; }
+    #s09-sealed-paper { position: absolute; left: 126px; top: 146px; width: 680px; height: 806px; z-index: 2;
+      clip-path: inset(0px 0px 712px 0px); }
+    #s09-sealed-sheet { position: absolute; left: 0; top: 0; width: 680px; height: 786px; background: #ffffff;
+      color: #172429; box-sizing: border-box; padding: 30px 40px 0 40px; }
+    #s09-sealed-tear { position: absolute; left: 0; top: 785px; width: 680px; height: 21px; }
+    .s09-sealed-head { font: 700 34px/1 "Inter", sans-serif; letter-spacing: -0.01em; display: flex; justify-content: space-between; align-items: baseline; }
+    .s09-sealed-head span { font: 400 30px/1 "JetBrains Mono", monospace; color: #5f6d72; }
+    .s09-sealed-rule { height: 0; border-top: 2px dashed #d6dad3; margin: 26px 0 0 0; }
+    .s09-sealed-row { height: 104px; box-sizing: border-box; padding-top: 16px; border-bottom: 2px dashed #d6dad3; }
+    .s09-sealed-lab { font: 400 30px/1 "Inter", sans-serif; color: #5f6d72; }
+    .s09-sealed-val { font: 500 32px/1 "JetBrains Mono", monospace; color: #172429; margin-top: 12px; white-space: nowrap; }
+    #s09-sealed-stamp { position: absolute; left: 320px; top: 490px; width: 310px; height: 310px; z-index: 4; }
+
+    /* right column */
+    #s09-sealed-title { position: absolute; left: 920px; top: 104px; font: 400 112px/1.0 "Archivo Black", sans-serif;
+      letter-spacing: -0.02em; color: #eceee9; }
+    #s09-sealed-title div { opacity: 0; }
+
+    .s09-sealed-tlab { position: absolute; font: 400 30px/1 "Inter", sans-serif; color: #a9b4b6; white-space: nowrap; }
+    .s09-sealed-ttime { position: absolute; font: 500 32px/1 "JetBrains Mono", monospace; color: #eceee9; white-space: nowrap; }
+    #s09-sealed-line { position: absolute; left: 940px; top: 469px; width: 860px; height: 4px; background: #5f6d72; transform-origin: 0 50%; }
+    .s09-sealed-dot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #eceee9; top: 460px; }
+    #s09-sealed-check { position: absolute; left: 920px; top: 556px; display: flex; align-items: center; gap: 18px; opacity: 0; }
+    #s09-sealed-check span { font: 700 36px/1 "Inter", sans-serif; color: #eceee9; }
+
+    #s09-sealed-pct { position: absolute; left: 910px; top: 640px; font: 400 156px/1 "Archivo Black", sans-serif;
+      letter-spacing: -0.02em; color: #eceee9; font-variant-numeric: tabular-nums; opacity: 0; }
+    #s09-sealed-served { position: absolute; left: 1520px; top: 660px; opacity: 0; }
+    #s09-sealed-served b { display: block; font: 900 72px/1 "Inter", sans-serif; font-variant-numeric: tabular-nums; color: #eceee9; }
+    #s09-sealed-served span { display: block; font: 400 32px/1 "Inter", sans-serif; color: #a9b4b6; margin-top: 10px; }
+
+    .s09-sealed-blab { position: absolute; left: 920px; font: 700 30px/1 "Inter", sans-serif; color: #eceee9; white-space: nowrap; }
+    .s09-sealed-bar { position: absolute; left: 1192px; height: 40px; border-radius: 4px; transform-origin: 0 50%; }
+    .s09-sealed-bval { position: absolute; left: 1640px; width: 184px; text-align: right; font: 900 38px/1 "Inter", sans-serif;
+      font-variant-numeric: tabular-nums; color: #eceee9; }
+  </style>
+
+  <div id="root" data-composition-id="s09-sealed" data-width="1920" data-height="1080">
+    <div id="s09-sealed-ground"></div>
+    <svg id="s09-sealed-noise" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <filter id="s09-sealed-fibre"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s09-sealed-fibre)"/>
+    </svg>
+
+    <!-- receipt -->
+    <div id="s09-sealed-paper">
+      <div id="s09-sealed-sheet">
+        <div class="s09-sealed-head">Sealed forecast <span>CA_3 · FOODS_3</span></div>
+        <div class="s09-sealed-rule"></div>
+        <div class="s09-sealed-row"><div class="s09-sealed-lab">forecast</div><div class="s09-sealed-val" id="s09-sealed-v1"></div></div>
+        <div class="s09-sealed-row"><div class="s09-sealed-lab">sha256</div><div class="s09-sealed-val" id="s09-sealed-v2"></div></div>
+        <div class="s09-sealed-row"><div class="s09-sealed-lab">sealed</div><div class="s09-sealed-val">12:34:24 UTC</div></div>
+        <div class="s09-sealed-row" style="border-bottom:none"><div class="s09-sealed-lab">commit</div><div class="s09-sealed-val">3a7a1c0 · GitHub</div></div>
+      </div>
+      <svg id="s09-sealed-tear" viewBox="0 0 680 21" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0H680V1L670 20L660 1L650 20L640 1L630 20L620 1L610 20L600 1L590 20L580 1L570 20L560 1L550 20L540 1L530 20L520 1L510 20L500 1L490 20L480 1L470 20L460 1L450 20L440 1L430 20L420 1L410 20L400 1L390 20L380 1L370 20L360 1L350 20L340 1L330 20L320 1L310 20L300 1L290 20L280 1L270 20L260 1L250 20L240 1L230 20L220 1L210 20L200 1L190 20L180 1L170 20L160 1L150 20L140 1L130 20L120 1L110 20L100 1L90 20L80 1L70 20L60 1L50 20L40 1L30 20L20 1L10 20L0 1Z" fill="#ffffff"/>
+      </svg>
+      <svg id="s09-sealed-stamp" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 6.5h15.2a2 2 0 0 1 1.5.7l7.1 7.9a1.4 1.4 0 0 1 0 1.8l-7.1 7.9a2 2 0 0 1-1.5.7H5a2.5 2.5 0 0 1-2.5-2.5V9A2.5 2.5 0 0 1 5 6.5z" fill="#ffd23f"/>
+        <circle cx="11.5" cy="16" r="6" fill="#172429"/>
+        <path d="M11.5 16V11.6M11.5 16l3.3 1.9" stroke="#ffd23f" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+        <circle cx="23.6" cy="16" r="1.5" fill="#172429"/>
+      </svg>
+    </div>
+    <div id="s09-sealed-printer"><div id="s09-sealed-slot"></div></div>
+
+    <!-- title -->
+    <div id="s09-sealed-title"><div id="s09-sealed-t1">The hard</div><div id="s09-sealed-t2">test.</div></div>
+
+    <!-- written before opened -->
+    <div class="s09-sealed-tlab" id="s09-sealed-l1" style="left:920px;top:410px;opacity:0">forecast written</div>
+    <div class="s09-sealed-ttime" id="s09-sealed-m1" style="left:920px;top:500px;opacity:0">12:19:51 UTC</div>
+    <div class="s09-sealed-tlab" id="s09-sealed-l2" style="right:96px;top:410px;opacity:0">holdout opened</div>
+    <div class="s09-sealed-ttime" id="s09-sealed-m2" style="right:96px;top:500px;opacity:0">12:34:56 UTC</div>
+    <div id="s09-sealed-line"></div>
+    <div class="s09-sealed-dot" id="s09-sealed-d1" style="left:929px"></div>
+    <div class="s09-sealed-dot" id="s09-sealed-d2" style="left:1789px"></div>
+    <div id="s09-sealed-check">
+      <svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#2b7a57"/><path id="s09-sealed-tick" d="M13 25l7 7 15-16" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="40" stroke-dashoffset="40"/></svg>
+      <span>written before opened</span>
+    </div>
+
+    <!-- result -->
+    <div id="s09-sealed-pct">-0.0%</div>
+    <div id="s09-sealed-served"><b>92.5%</b><span>served</span></div>
+
+    <div class="s09-sealed-blab" id="s09-sealed-bl1" style="top:845px;opacity:0">Ahead of Time</div>
+    <div class="s09-sealed-bar" id="s09-sealed-b1" style="top:840px;width:398px;background:#eceee9"></div>
+    <div class="s09-sealed-bval" id="s09-sealed-bv1" style="top:841px;opacity:0">$2,973</div>
+    <div class="s09-sealed-blab" id="s09-sealed-bl2" style="top:913px;opacity:0">Moving average</div>
+    <div class="s09-sealed-bar" id="s09-sealed-b2" style="top:908px;width:430px;background:#8c9a9e"></div>
+    <div class="s09-sealed-bval" id="s09-sealed-bv2" style="top:909px;opacity:0">$3,212</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const P = "#s09-sealed-paper";
+    const H = 806;
+    const clip = (h) => "inset(0px 0px " + (H - h) + "px 0px)";
+
+    // typing helper: writes a prefix of a literal string
+    function typeInto(sel, str, start, dur) {
+      const el = document.querySelector(sel);
+      const o = { n: 0 };
+      el.textContent = "";
+      tl.to(o, { n: str.length, duration: dur, ease: "none",
+        onUpdate: () => { el.textContent = str.slice(0, Math.round(o.n)); } }, start);
+    }
+
+    // receipt feeds out of the printer, row by row; the printer+paper pair stays
+    // vertically centred while the strip grows, so the frame is never a small object in a void
+    const RIG = ["#s09-sealed-paper", "#s09-sealed-printer"];
+    const lift = (h) => Math.round((H - h) / 2);
+    tl.set(RIG, { y: lift(94) }, 0);
+    function feed(h0, h1, t, d) {
+      tl.fromTo(P, { clipPath: clip(h0) }, { clipPath: clip(h1), duration: d, ease: "power3.out", immediateRender: false }, t);
+      tl.fromTo(RIG, { y: lift(h0) }, { y: lift(h1), duration: d + 0.15, ease: "power3.out", immediateRender: false }, t);
+    }
+    tl.set(P, { clipPath: clip(94) }, 0);
+    feed(94, 200, 1.05, 0.45);
+    typeInto("#s09-sealed-v1", "fc-209M-2016-05-22-0bb4f139", 1.35, 2.0);
+    feed(200, 304, 4.97, 0.45);
+    typeInto("#s09-sealed-v2", "81a0c5bf926eb360...", 5.15, 0.85);
+    feed(304, 408, 6.2, 0.45);
+    feed(408, 512, 7.02, 0.45);
+    feed(512, H, 7.48, 0.5);
+
+    // the tag stamps the receipt as a seal
+    tl.fromTo("#s09-sealed-stamp", { opacity: 0, scale: 1.9, rotation: -16 },
+      { opacity: 1, scale: 1, rotation: -8, duration: 0.3, ease: "power4.in" }, 7.75);
+    tl.fromTo("#s09-sealed-sheet", { y: 0 }, { y: 6, duration: 0.06, ease: "power2.out" }, 8.05);
+    tl.to("#s09-sealed-sheet", { y: 0, duration: 0.25, ease: "power3.out" }, 8.11);
+
+    // title on "hard test"
+    tl.fromTo("#s09-sealed-t1", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power3.out" }, 0.55);
+    tl.fromTo("#s09-sealed-t2", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power3.out" }, 0.85);
+    tl.fromTo("#s09-sealed-title", { y: 318 }, { y: 0, duration: 0.6, ease: "expo.inOut", immediateRender: true }, 7.2);
+
+    // written -> opened, on "Only then did we look"
+    tl.fromTo("#s09-sealed-line", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.inOut" }, 7.98);
+    tl.fromTo("#s09-sealed-d1", { scale: 0 }, { scale: 1, duration: 0.3, ease: "power3.out" }, 7.98);
+    tl.fromTo(["#s09-sealed-l1", "#s09-sealed-m1"], { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out", stagger: 0.08 }, 8.05);
+    tl.fromTo("#s09-sealed-d2", { scale: 0 }, { scale: 1, duration: 0.3, ease: "power3.out" }, 8.8);
+    tl.fromTo(["#s09-sealed-l2", "#s09-sealed-m2"], { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out", stagger: 0.08 }, 8.86);
+    tl.fromTo("#s09-sealed-check", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 9.25);
+    tl.fromTo("#s09-sealed-tick", { strokeDashoffset: 40 }, { strokeDashoffset: 0, duration: 0.35, ease: "power2.out" }, 9.4);
+
+    // result on "sealed weeks": the two costs
+    tl.fromTo(["#s09-sealed-bl1", "#s09-sealed-bl2"], { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power3.out", stagger: 0.12 }, 10.27);
+    tl.fromTo(["#s09-sealed-b1", "#s09-sealed-b2"], { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out", stagger: 0.12 }, 10.3);
+    function money(sel, v, start) {
+      const el = document.querySelector(sel);
+      const o = { v: 0 };
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2 }, start);
+      tl.to(o, { v: v, duration: 0.6, ease: "power3.out",
+        onUpdate: () => { el.textContent = "$" + Math.round(o.v).toLocaleString("en-US"); } }, start);
+    }
+    money("#s09-sealed-bv1", 2973, 10.3);
+    money("#s09-sealed-bv2", 3212, 10.42);
+
+    // payoff on "seven and a half percent"
+    const pct = document.querySelector("#s09-sealed-pct");
+    const po = { v: 0 };
+    tl.fromTo(pct, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out" }, 11.3);
+    tl.to(po, { v: 7.5, duration: 0.8, ease: "power3.out",
+      onUpdate: () => { pct.textContent = "-" + (Math.round(po.v * 10) / 10).toFixed(1) + "%"; } }, 11.3);
+    tl.fromTo("#s09-sealed-served", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, 12.15);
+
+    tl.set({}, {}, 13.55);
+    window.__timelines["s09-sealed"] = tl;
+  </script>
+</template>

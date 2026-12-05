@@ -1,0 +1,106 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; }
+    #s03-reveal-concrete { position: absolute; inset: 0; background: #eceee9; }
+    #s03-reveal-slate { position: absolute; inset: 0; background: #172429; clip-path: circle(0px at 330px 520px); }
+    #s03-reveal-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; pointer-events: none; }
+    #s03-reveal-shelf { position: absolute; left: 0; top: 372px; width: 1920px; height: 336px; background: #1d2e34;
+      border-top: 10px solid #2b3f46; border-bottom: 2px solid #0f191c; box-shadow: 0 18px 40px rgba(0,0,0,.28); }
+    .s03-reveal-rack { position: absolute; left: 0; width: 1920px; height: 170px; background: #1a292e;
+      border-top: 8px solid #22343a; border-bottom: 2px solid #0f191c; box-shadow: 0 14px 30px rgba(0,0,0,.22); }
+    #s03-reveal-shelf i { position: absolute; left: 0; width: 1920px; height: 2px; background: #24373d; }
+    #s03-reveal-tagwrap { position: absolute; left: 150px; top: 340px; width: 360px; height: 360px; }
+    #s03-reveal-tag { position: absolute; left: 0; top: 0; width: 360px; height: 360px; overflow: visible; }
+    #s03-reveal-word {
+      position: absolute; left: 520px; top: 420px; margin: 0;
+      font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 150px; line-height: 1; letter-spacing: -0.02em;
+      color: #eceee9; white-space: nowrap; clip-path: inset(0% 100% -10% 0%);
+    }
+    #s03-reveal-sub {
+      position: absolute; left: 526px; top: 618px; margin: 0;
+      font-family: "Inter", sans-serif; font-weight: 400; font-size: 40px; line-height: 1.2;
+      color: #eceee9; white-space: nowrap;
+    }
+    #s03-reveal-sub span { display: inline-block; opacity: 0; color: #5f6d72; }
+    #s03-reveal-rule { position: absolute; left: 526px; top: 594px; width: 1180px; height: 2px; background: #33444b; }
+  </style>
+  <div id="root" data-composition-id="s03-reveal" data-width="1920" data-height="1080">
+    <div id="s03-reveal-concrete" data-layout-ignore></div>
+    <div id="s03-reveal-slate" data-layout-ignore></div>
+    <svg id="s03-reveal-noise" viewBox="0 0 1920 1080" data-layout-ignore>
+      <filter id="s03-reveal-fibre"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s03-reveal-fibre)"/>
+    </svg>
+
+    <div id="s03-reveal-rack-top" class="s03-reveal-rack" style="top: 40px" data-layout-ignore></div>
+    <div id="s03-reveal-rack-bot" class="s03-reveal-rack" style="top: 880px" data-layout-ignore></div>
+    <div id="s03-reveal-shelf" data-layout-ignore><i style="top: 22px"></i><i style="top: 300px"></i></div>
+
+    <div id="s03-reveal-tagwrap">
+      <svg id="s03-reveal-tag" viewBox="0 0 32 32">
+        <path d="M5 6.5h15.2a2 2 0 0 1 1.5.7l7.1 7.9a1.4 1.4 0 0 1 0 1.8l-7.1 7.9a2 2 0 0 1-1.5.7H5a2.5 2.5 0 0 1-2.5-2.5V9A2.5 2.5 0 0 1 5 6.5z" fill="#ffd23f"/>
+        <text id="s03-reveal-q" x="14" y="20.6" text-anchor="middle" font-family="Archivo Black" font-size="12" fill="#3a2e00">?</text>
+        <g id="s03-reveal-clock">
+          <circle cx="11.5" cy="16" r="6" fill="#172429"/>
+          <path id="s03-reveal-hmin" d="M11.5 16V11.6" stroke="#ffd23f" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+          <path id="s03-reveal-hhour" d="M11.5 16l3.3 1.9" stroke="#ffd23f" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+        </g>
+        <circle id="s03-reveal-hole" cx="23.6" cy="16" r="1.5" fill="#172429"/>
+      </svg>
+    </div>
+
+    <h1 id="s03-reveal-word">Ahead of Time</h1>
+    <div id="s03-reveal-rule"></div>
+    <p id="s03-reveal-sub"><span id="s03-reveal-w1">an</span> <span id="s03-reveal-w2">inventory</span> <span id="s03-reveal-w3">desk</span> <span id="s03-reveal-w4">run</span> <span id="s03-reveal-w5">by</span> <span id="s03-reveal-w6">Mistral</span> <span id="s03-reveal-w7">agents</span></p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Anchors (local = global - 27.50): This 0.18, Ahead 0.57, Time 0.92, inventory 2.16, desk 2.67, run 3.36, Mistral 4.24, agents 4.73
+
+    // 0.00 handoff: the "?" tag on concrete; the slate world floods out from the tag
+    tl.fromTo("#s03-reveal-slate", { clipPath: "circle(0px at 330px 520px)" },
+      { clipPath: "circle(2300px at 330px 520px)", duration: 0.7, ease: "power2.inOut" }, 0.0);
+
+    // the shelf edge the tag clips onto slides across the frame with the flood
+    tl.fromTo("#s03-reveal-shelf", { x: -2000 }, { x: 0, duration: 0.7, ease: "expo.inOut" }, 0.1);
+
+    // the racking above and below follows (secondary move, 0.12-0.18 s later)
+    tl.fromTo("#s03-reveal-rack-top", { x: -2000 }, { x: 0, duration: 0.75, ease: "expo.inOut" }, 0.22);
+    tl.fromTo("#s03-reveal-rack-bot", { x: -2000 }, { x: 0, duration: 0.75, ease: "expo.inOut" }, 0.28);
+
+    // the tag swings in on its hole and settles (one damped swing)
+    tl.fromTo("#s03-reveal-tagwrap", { rotation: -16, scale: 1.08, transformOrigin: "82% 50%" },
+      { rotation: 0, scale: 1, transformOrigin: "82% 50%", duration: 1.3, ease: "elastic.out(1, 0.55)" }, 0.05);
+
+    // "?" leaves, the clock arrives in its place
+    tl.fromTo("#s03-reveal-q", { opacity: 1 }, { opacity: 0, duration: 0.18, ease: "power2.in" }, 0.12);
+    tl.fromTo("#s03-reveal-clock", { scale: 0, svgOrigin: "11.5 16" },
+      { scale: 1, svgOrigin: "11.5 16", duration: 0.45, ease: "power3.out" }, 0.18);
+
+    // the clock hand winds once, landing as "Time" is said
+    tl.fromTo("#s03-reveal-hmin", { rotation: -360, svgOrigin: "11.5 16" },
+      { rotation: 0, svgOrigin: "11.5 16", duration: 1.0, ease: "expo.inOut" }, 0.3);
+    tl.fromTo("#s03-reveal-hhour", { rotation: -30, svgOrigin: "11.5 16" },
+      { rotation: 0, svgOrigin: "11.5 16", duration: 1.0, ease: "expo.inOut" }, 0.3);
+
+    // wordmark wipes in on "Ahead"
+    tl.fromTo("#s03-reveal-word", { clipPath: "inset(0% 100% -10% 0%)", x: -40 },
+      { clipPath: "inset(0% 0% -10% 0%)", x: 0, duration: 0.55, ease: "power3.out" }, 0.47);
+    tl.fromTo("#s03-reveal-rule", { scaleX: 0, transformOrigin: "0% 50%" },
+      { scaleX: 1, transformOrigin: "0% 50%", duration: 0.8, ease: "expo.inOut" }, 0.7);
+
+    // subline, word by word on the spoken words: blur in muted, then turn to ink
+    const words = [
+      ["#s03-reveal-w1", 2.02], ["#s03-reveal-w2", 2.16], ["#s03-reveal-w3", 2.67],
+      ["#s03-reveal-w4", 3.36], ["#s03-reveal-w5", 3.59], ["#s03-reveal-w6", 4.24], ["#s03-reveal-w7", 4.73]
+    ];
+    words.forEach(([sel, t]) => {
+      tl.fromTo(sel, { opacity: 0, filter: "blur(6px)", color: "#5f6d72" },
+        { opacity: 1, filter: "blur(0px)", color: "#5f6d72", duration: 0.13, ease: "power3.out" }, t - 0.05);
+      tl.fromTo(sel, { color: "#5f6d72" }, { color: "#eceee9", duration: 0.3, ease: "power2.out", immediateRender: false }, t + 0.12);
+    });
+
+    tl.set({}, {}, 5.75);
+    window.__timelines["s03-reveal"] = tl;
+  </script>
+</template>

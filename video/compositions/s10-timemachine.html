@@ -1,0 +1,242 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s10-timemachine-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; }
+    #s10-timemachine-world { position: absolute; left: 0; top: 0; width: 1920px; height: 2160px; }
+    .s10-panel { position: absolute; background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); }
+
+    /* calendar */
+    #s10-timemachine-cal { left: 96px; top: 96px; width: 1728px; height: 180px; }
+    #s10-timemachine-tag { position: absolute; left: 32px; top: 32px; width: 560px; height: 116px; }
+    #s10-timemachine-tag svg { position: absolute; left: 0; top: 0; width: 560px; height: 116px; overflow: visible; }
+    #s10-timemachine-tagtext { position: absolute; left: 84px; top: 0; height: 116px; line-height: 116px; font-size: 48px; color: #3a2e00; white-space: nowrap; }
+    #s10-timemachine-tagtext span { font-weight: 700; }
+    #s10-timemachine-tagtext #s10-timemachine-tagdate { font-weight: 900; font-variant-numeric: tabular-nums; }
+    #s10-timemachine-win { position: absolute; left: 632px; top: 20px; width: 1064px; height: 140px; overflow: hidden; }
+    #s10-timemachine-strip { position: absolute; left: 0; top: 0; height: 140px; width: 20000px; }
+    .s10-cell { position: absolute; top: 0; width: 152px; height: 140px; text-align: center; border-left: 1px solid #d6dad3; }
+    .s10-wd { position: absolute; left: 0; top: 18px; width: 152px; font-size: 30px; color: #5f6d72; }
+    .s10-dd { position: absolute; left: 0; top: 64px; width: 152px; font-size: 38px; font-weight: 700; font-variant-numeric: tabular-nums; color: #172429; white-space: nowrap; }
+    #s10-timemachine-frame { position: absolute; left: 304px; top: 0; width: 152px; height: 140px; border: 4px solid #172429; border-radius: 10px; }
+    #s10-timemachine-calwall { position: absolute; left: 460px; top: 0; width: 604px; height: 140px; background: #172429; border-radius: 8px; transform-origin: 0% 50%; }
+
+    /* chart */
+    #s10-timemachine-chart { left: 96px; top: 312px; width: 1728px; height: 672px; overflow: hidden; }
+    #s10-timemachine-ctitle { position: absolute; left: 40px; top: 30px; font-size: 34px; font-weight: 700; color: #172429; white-space: nowrap; }
+    #s10-timemachine-ctitle span { font-weight: 400; color: #5f6d72; }
+    #s10-timemachine-svg { position: absolute; left: 0; top: 0; width: 1728px; height: 672px; overflow: visible; }
+    .s10-ylab { position: absolute; left: 16px; width: 96px; text-align: right; font-size: 30px; color: #5f6d72; font-variant-numeric: tabular-nums; }
+    .s10-xlab { position: absolute; top: 580px; width: 200px; text-align: center; font-size: 30px; color: #5f6d72; white-space: nowrap; }
+    #s10-timemachine-xfeb3 { color: #172429; font-weight: 700; }
+    #s10-timemachine-sb { position: absolute; z-index: 2; left: 1300px; top: 62px; width: 428px; height: 44px; text-align: center; font-size: 30px; font-weight: 700; color: #172429; white-space: nowrap; }
+    #s10-timemachine-wall { position: absolute; left: 1300px; top: 112px; width: 428px; height: 560px; background: #172429; transform-origin: 50% 0%; }
+    #s10-timemachine-wallcode { position: absolute; left: 36px; top: 190px; font-family: "JetBrains Mono", monospace; font-size: 28px; line-height: 40px; color: #eceee9; white-space: pre; }
+    #s10-timemachine-wallnote { position: absolute; left: 36px; top: 310px; font-size: 32px; font-weight: 700; color: #eceee9; white-space: nowrap; }
+    #s10-timemachine-wallbar { position: absolute; left: 36px; top: 168px; width: 64px; height: 4px; background: #eceee9; transform-origin: 0% 50%; }
+    #s10-timemachine-sbval { position: absolute; left: 1262px; top: 184px; width: 120px; text-align: right; font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; color: #172429; }
+
+    /* bars */
+    #s10-timemachine-bars { left: 96px; top: 1176px; width: 1728px; height: 888px; }
+    #s10-timemachine-bhead { position: absolute; left: 48px; top: 44px; font-size: 44px; font-weight: 700; color: #172429; white-space: nowrap; }
+    #s10-timemachine-bsub { position: absolute; left: 48px; top: 106px; font-size: 30px; color: #5f6d72; white-space: nowrap; }
+    .s10-blab { position: absolute; left: 48px; font-size: 40px; font-weight: 700; color: #172429; white-space: nowrap; }
+    .s10-track { position: absolute; left: 48px; width: 1150px; height: 96px; background: #eceee9; border-radius: 8px; }
+    .s10-bar { position: absolute; left: 48px; height: 96px; border-radius: 8px; transform-origin: 0% 50%; }
+    .s10-bval { position: absolute; left: 1280px; width: 400px; text-align: right; font-size: 84px; font-weight: 900; font-variant-numeric: tabular-nums; color: #172429; white-space: nowrap; }
+    .s10-bserved { position: absolute; left: 1280px; width: 400px; text-align: right; font-size: 34px; color: #5f6d72; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #s10-timemachine-ghost { position: absolute; left: 829px; top: 560px; width: 369px; height: 96px; border: 3px dashed #5f6d72; border-left: none; border-radius: 0 8px 8px 0; transform-origin: 0% 50%; }
+    #s10-timemachine-pay { position: absolute; left: 829px; top: 712px; width: 480px; height: 116px; }
+    #s10-timemachine-pay svg { position: absolute; left: 0; top: 0; width: 480px; height: 116px; overflow: visible; }
+    #s10-timemachine-paytext { position: absolute; left: 84px; top: 0; height: 116px; line-height: 116px; font-family: "Archivo Black", sans-serif; font-size: 54px; letter-spacing: -0.02em; color: #3a2e00; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="s10-timemachine" data-width="1920" data-height="1080">
+    <svg id="s10-timemachine-noise" viewBox="0 0 1920 1080"><filter id="s10-timemachine-fib"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="10"/></filter><rect width="1920" height="1080" filter="url(#s10-timemachine-fib)"/></svg>
+
+    <div id="s10-timemachine-world">
+      <div id="s10-timemachine-cal" class="s10-panel">
+        <div id="s10-timemachine-tag">
+          <svg viewBox="0 0 560 116"><path d="M16 2H486a10 10 0 0 1 7.5 3.4L552 52.2a9 9 0 0 1 0 11.6L493.5 110.6a10 10 0 0 1-7.5 3.4H16A14 14 0 0 1 2 100V16A14 14 0 0 1 16 2z" fill="#ffd23f" stroke="#3a2e00" stroke-width="3"/><circle cx="44" cy="58" r="17" fill="#172429"/><path id="s10-timemachine-hand" d="M44 58V45" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M44 58l8 4.6" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+          <div id="s10-timemachine-tagtext"><span>as of </span><span id="s10-timemachine-tagdate">2016-05-22</span></div>
+        </div>
+        <div id="s10-timemachine-win">
+          <div id="s10-timemachine-strip" data-layout-ignore></div>
+          <div id="s10-timemachine-calwall"></div>
+          <div id="s10-timemachine-frame"></div>
+        </div>
+      </div>
+
+      <div id="s10-timemachine-chart" class="s10-panel">
+        <div id="s10-timemachine-ctitle">Daily units sold <span>· Jan 6 to Feb 13, 2016</span></div>
+        <svg id="s10-timemachine-svg" viewBox="0 0 1728 672">
+          <line x1="130" x2="1640" y1="130" y2="130" stroke="#d6dad3" stroke-width="2"/>
+          <line x1="130" x2="1640" y1="345" y2="345" stroke="#d6dad3" stroke-width="2"/>
+          <line x1="130" x2="1640" y1="560" y2="560" stroke="#33444b" stroke-width="2"/>
+          <line id="s10-timemachine-sbline" x1="1401.7" x2="1401.7" y1="112" y2="560" stroke="#172429" stroke-width="3" stroke-dasharray="8 8"/>
+          <path id="s10-timemachine-area" fill="rgba(23,36,41,.07)" stroke="none"/>
+          <path id="s10-timemachine-pre" fill="none" stroke="#172429" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path id="s10-timemachine-post" fill="none" stroke="#172429" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle id="s10-timemachine-asofdot" r="10" fill="#ffffff" stroke="#172429" stroke-width="5"/>
+          <circle id="s10-timemachine-sbdot" r="12" fill="#172429" stroke="#ffffff" stroke-width="4"/>
+        </svg>
+        <div class="s10-ylab" style="top:110px">4,000</div>
+        <div class="s10-ylab" style="top:325px">3,000</div>
+        <div class="s10-ylab" style="top:540px">2,000</div>
+        <div class="s10-xlab" style="left:30px">Jan 6</div>
+        <div class="s10-xlab" style="left:586px">Jan 20</div>
+        <div class="s10-xlab" id="s10-timemachine-xfeb3" style="left:1143px">Feb 3</div>
+        <div class="s10-xlab" style="left:1302px">Feb 7</div>
+        <div class="s10-xlab" style="left:1528px">Feb 13</div>
+        <div id="s10-timemachine-sb">Super Bowl 50 · Sun Feb 7</div>
+        <div id="s10-timemachine-sbval">3,481</div>
+        <div id="s10-timemachine-wall">
+          <div id="s10-timemachine-wallbar"></div>
+          <div id="s10-timemachine-wallcode">m5_sales_asof(
+  as_of = 2016-02-03)</div>
+          <div id="s10-timemachine-wallnote">hidden from the agents</div>
+        </div>
+      </div>
+
+      <div id="s10-timemachine-bars" class="s10-panel">
+        <div id="s10-timemachine-bhead">Dollars lost to stockouts and leftovers</div>
+        <div id="s10-timemachine-bsub">Replay as of 2016-02-03, scored on what really sold after</div>
+        <div class="s10-blab" style="top:226px">Repeat last week's order</div>
+        <div class="s10-track" style="top:296px"></div>
+        <div class="s10-bar" id="s10-timemachine-bar1" style="top:296px;width:1150px;background:#33444b"></div>
+        <div class="s10-bval" id="s10-timemachine-v1" style="top:220px">$0</div>
+        <div class="s10-bserved" id="s10-timemachine-s1" style="top:324px">79% served</div>
+        <div class="s10-blab" style="top:490px">Ahead of Time</div>
+        <div class="s10-track" style="top:560px"></div>
+        <div class="s10-bar" id="s10-timemachine-bar2" style="top:560px;width:781px;background:#2b7a57"></div>
+        <div class="s10-bval" id="s10-timemachine-v2" style="top:484px">$0</div>
+        <div class="s10-bserved" id="s10-timemachine-s2" style="top:588px">90% served</div>
+        <div id="s10-timemachine-ghost"></div>
+        <div id="s10-timemachine-pay">
+          <svg viewBox="0 0 480 116"><path d="M16 2H406a10 10 0 0 1 7.5 3.4L472 52.2a9 9 0 0 1 0 11.6L413.5 110.6a10 10 0 0 1-7.5 3.4H16A14 14 0 0 1 2 100V16A14 14 0 0 1 16 2z" fill="#ffd23f" stroke="#3a2e00" stroke-width="3"/><circle cx="44" cy="58" r="17" fill="#172429"/><path d="M44 58V45M44 58l8 4.6" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+          <div id="s10-timemachine-paytext">A third less</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const P = "#s10-timemachine-";
+      const q = (s) => document.querySelector(P + s);
+
+      // real.json superbowl_actual, 2016-01-06 .. 2016-02-13 (39 days)
+      const Y = [2316, 2693, 2543, 3666, 3580, 3146, 2254, 2312, 2130, 2433, 3171, 3136, 2894, 2563, 2466, 2321, 2384, 3555, 3756, 2853, 2337, 2216, 2326, 2461, 3111, 3411, 2817, 2549, 2505, 2745, 2873, 3533, 3481, 2746, 2573, 3130, 2933, 2791, 3487];
+      const ASOF = 28, SB = 32;
+      const X0 = 130, STEP = 1510 / 38;
+      const px = (i) => X0 + i * STEP;
+      const py = (v) => 560 - (v - 2000) / 2000 * 430;
+      const pts = (a, b) => { let d = ""; for (let i = a; i <= b; i++) d += (i === a ? "M" : "L") + px(i).toFixed(1) + " " + py(Y[i]).toFixed(1); return d; };
+      const pre = q("pre"), post = q("post"), area = q("area");
+      pre.setAttribute("d", pts(0, ASOF));
+      post.setAttribute("d", pts(ASOF, 38));
+      area.setAttribute("d", pts(0, ASOF) + "L" + px(ASOF).toFixed(1) + " 560L" + px(0) + " 560Z");
+      const aDot = q("asofdot"), sDot = q("sbdot");
+      aDot.setAttribute("cx", px(ASOF)); aDot.setAttribute("cy", py(Y[ASOF]));
+      sDot.setAttribute("cx", px(SB)); sDot.setAttribute("cy", py(Y[SB]));
+      const lPre = pre.getTotalLength(), lPost = post.getTotalLength();
+
+      // calendar cells: day n = days since 2016-01-01 (a Friday)
+      const MON = ["Jan", "Feb", "Mar", "Apr", "May"], ML = [31, 29, 31, 30, 31];
+      const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const mdOf = (n) => { let m = 0; while (n >= ML[m]) { n -= ML[m]; m++; } return [m, n + 1]; };
+      const iso = (n) => { const md = mdOf(n); return "2016-" + String(md[0] + 1).padStart(2, "0") + "-" + String(md[1]).padStart(2, "0"); };
+      const N0 = 26, N1 = 150, CW = 152, SLOT = 304;
+      const strip = q("strip");
+      let html = "";
+      for (let n = N0; n <= N1; n++) {
+        const md = mdOf(n);
+        html += '<div class="s10-cell" style="left:' + ((n - N0) * CW) + 'px"><div class="s10-wd">' + WD[(5 + n) % 7] + '</div><div class="s10-dd">' + MON[md[0]] + " " + md[1] + "</div></div>";
+      }
+      strip.innerHTML = html;
+      const xOf = (n) => SLOT - (n - N0) * CW;
+      const tagDate = q("tagdate");
+      const v1 = q("v1"), v2 = q("v2");
+
+      const comma = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- initial states
+      tl.set(strip, { x: xOf(142) }, 0);
+      tl.set(P + "hand", { rotation: 0, svgOrigin: "44 58" }, 0);
+      tl.set(P + "calwall", { scaleX: 0, transformOrigin: "0% 50%" }, 0);
+      tl.set(P + "wall", { scaleY: 0, y: 0 }, 0);
+      tl.set([P + "wallcode", P + "wallnote", P + "sb", P + "sbval", P + "sbdot", P + "asofdot", P + "sbline", P + "area"], { opacity: 0 }, 0);
+      tl.set(P + "wallbar", { scaleX: 0 }, 0);
+      tl.set(pre, { strokeDasharray: lPre + " " + (lPre + 20), strokeDashoffset: lPre + 10, opacity: 0 }, 0);
+      tl.set(post, { strokeDasharray: lPost + " " + (lPost + 20), strokeDashoffset: lPost + 10, opacity: 0 }, 0);
+      tl.set([P + "v1", P + "v2", P + "s1", P + "s2"], { opacity: 0 }, 0);
+      tl.set([P + "bar1", P + "bar2", P + "ghost"], { scaleX: 0 }, 0);
+      tl.set(P + "pay", { opacity: 0, y: -40 }, 0);
+      tl.set(P + "world", { y: 0 }, 0);
+
+
+      // ---- "back in time" (1.50): strip rolls back May 22 -> Feb 3, lands on "four days" (3.35)
+      tl.fromTo(strip, { x: xOf(142) }, {
+        x: xOf(33), duration: 1.85, ease: "expo.inOut",
+        onUpdate: function () {
+          const n = Math.round(N0 + (SLOT - gsap.getProperty(strip, "x")) / CW);
+          tagDate.textContent = iso(Math.max(33, Math.min(142, n)));
+        }
+      }, 1.5);
+      tl.fromTo(P + "hand", { rotation: 0, svgOrigin: "44 58" }, { rotation: -720, svgOrigin: "44 58", duration: 1.85, ease: "expo.inOut" }, 1.5);
+      tl.fromTo(P + "frame", { scale: 1 }, { scale: 1.06, duration: 0.15, ease: "power2.out" }, 3.3);
+      tl.to(P + "frame", { scale: 1, duration: 0.25, ease: "power2.out" }, 3.45);
+
+      // ---- history draws up to Feb 3 (3.45 - 4.65)
+      tl.set(pre, { opacity: 1 }, 3.45);
+      tl.to(pre, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 3.45);
+      tl.to(P + "area", { opacity: 1, duration: 0.5, ease: "power3.out" }, 4.3);
+      tl.fromTo(P + "asofdot", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 4.6);
+
+      // ---- "Super Bowl" (5.21): Feb 7 marked
+      tl.fromTo(P + "sb", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 5.21);
+      tl.to(P + "sbline", { opacity: 1, duration: 0.3, ease: "power2.out" }, 5.31);
+
+      // ---- "hides" (7.00): slate wall drops over every day after Feb 3
+      tl.to(P + "wall", { scaleY: 1, duration: 0.45, ease: "power3.out" }, 7.0);
+      tl.to(P + "calwall", { scaleX: 1, duration: 0.45, ease: "power3.out" }, 7.15);
+      tl.to(P + "wallbar", { scaleX: 1, duration: 0.4, ease: "power3.out" }, 7.45);
+      tl.fromTo(P + "wallcode", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 7.55);
+      // ---- "can't peek" (10.38)
+      tl.fromTo(P + "wallnote", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 10.3);
+
+      // ---- "reveal" (11.91): wall lifts, real sales after Feb 3 draw
+      tl.to(P + "wall", { y: -720, duration: 0.6, ease: "expo.inOut" }, 11.9);
+      tl.to(P + "calwall", { x: 680, duration: 0.6, ease: "expo.inOut" }, 11.95);
+      tl.set(P + "calwall", { opacity: 0 }, 12.6);
+      tl.set(post, { opacity: 1 }, 12.3);
+      tl.to(post, { strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut" }, 12.3);
+      tl.fromTo(P + "sbdot", { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 12.75);
+      tl.fromTo(P + "sbval", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.85);
+
+      // ---- "Repeating last week's order" (14.02): camera pans down to the score
+      tl.to(P + "world", { y: -1080, duration: 0.6, ease: "expo.inOut" }, 13.9);
+
+      // ---- "lost four thousand one hundred" (15.98 / 16.24)
+      tl.to(P + "bar1", { scaleX: 1, duration: 0.6, ease: "power3.out" }, 15.9);
+      const c1 = { v: 0 };
+      tl.fromTo([P + "v1", P + "s1"], { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 15.9);
+      tl.to(c1, { v: 4141, duration: 0.6, ease: "power3.out", onUpdate: () => { v1.textContent = "$" + comma(c1.v); } }, 15.9);
+
+      // ---- "Ours lost twenty-eight hundred" (18.70 / 19.28)
+      tl.to(P + "bar2", { scaleX: 1, duration: 0.6, ease: "power3.out" }, 18.7);
+      const c2 = { v: 0 };
+      tl.fromTo([P + "v2", P + "s2"], { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 18.7);
+      tl.to(c2, { v: 2812, duration: 0.6, ease: "power3.out", onUpdate: () => { v2.textContent = "$" + comma(c2.v); } }, 18.7);
+
+      // ---- "A third less" (21.06)
+      tl.to(P + "ghost", { scaleX: 1, duration: 0.45, ease: "power3.out" }, 20.75);
+      tl.to(P + "pay", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 21.0);
+
+      // ---- "more shelves stocked" (22.36)
+      tl.to(P + "s2", { color: "#2b7a57", duration: 0.3, ease: "power2.out" }, 22.2);
+
+      tl.set({}, {}, 23.65);
+      window.__timelines["s10-timemachine"] = tl;
+    })();
+  </script>
+</template>

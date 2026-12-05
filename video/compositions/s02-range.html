@@ -1,0 +1,229 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s02-range-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; }
+
+    .s02-range-title { position: absolute; left: 96px; top: 92px; margin: 0; font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 96px; line-height: 1.05; letter-spacing: -0.02em; color: #172429; white-space: nowrap; }
+    .s02-range-title span { display: inline-block; opacity: 0; }
+
+    #s02-range-panel { position: absolute; left: 96px; top: 232px; width: 1728px; height: 560px; background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); }
+    #s02-range-chart { position: absolute; left: 0; top: 0; width: 1728px; height: 560px; }
+    .s02-range-axis { font-family: "Inter", sans-serif; font-size: 30px; fill: #5f6d72; font-variant-numeric: tabular-nums; }
+    .s02-range-date { font-variant-numeric: normal; }
+    #s02-range-head { position: absolute; left: 40px; top: 26px; font-size: 30px; font-weight: 700; color: #172429; white-space: nowrap; }
+    #s02-range-legend { position: absolute; left: 560px; top: 26px; font-size: 30px; color: #33444b; white-space: nowrap; display: flex; gap: 34px; }
+    #s02-range-legend i { display: inline-block; width: 30px; height: 12px; border-radius: 3px; margin-right: 10px; vertical-align: middle; }
+
+    .s02-range-pin { position: absolute; left: 1284px; width: 300px; padding: 8px 14px 10px; background: rgba(255,255,255,.94); border-radius: 8px; opacity: 0; }
+    .s02-range-pin b { display: block; font-weight: 900; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; color: #172429; }
+    .s02-range-pin span { display: block; font-size: 30px; line-height: 1.2; color: #33444b; margin-top: 6px; }
+    #s02-range-pinhead { position: absolute; left: 1296px; top: 62px; font-size: 30px; font-weight: 700; color: #2f6db5; opacity: 0; white-space: nowrap; }
+
+    #s02-range-po { position: absolute; left: 96px; top: 822px; width: 1728px; height: 162px; background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px; box-shadow: 0 18px 40px rgba(23,36,41,.10); opacity: 0; }
+    .s02-range-col { position: absolute; top: 20px; white-space: nowrap; }
+    .s02-range-col small { display: block; font-size: 30px; color: #5f6d72; }
+    .s02-range-col strong { display: block; font-size: 44px; font-weight: 700; margin-top: 14px; font-variant-numeric: tabular-nums; color: #172429; }
+    #s02-range-po-rule { position: absolute; left: 1196px; top: 20px; width: 1px; height: 122px; background: #d6dad3; }
+
+    #s02-range-tag { position: absolute; left: 1452px; top: 783px; width: 240px; height: 240px; opacity: 0; }
+    #s02-range-tag svg { width: 240px; height: 240px; display: block; }
+    #s02-range-tagshape { filter: drop-shadow(0 8px 10px rgba(23,36,41,.20)); }
+    #s02-range-q { position: absolute; left: 0; top: 0; width: 240px; height: 240px; }
+  </style>
+
+  <div id="root" data-composition-id="s02-range" data-width="1920" data-height="1080">
+    <svg id="s02-range-noise" viewBox="0 0 1920 1080" data-layout-ignore>
+      <filter id="s02-range-fibre"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
+      <rect width="1920" height="1080" filter="url(#s02-range-fibre)"/>
+    </svg>
+
+    <h1 class="s02-range-title" id="s02-range-t1"><span>Forecasts</span> <span>stop</span> <span>halfway.</span></h1>
+    <h1 class="s02-range-title" id="s02-range-t2"><span>They</span> <span>give</span> <span>you</span> <span>a</span> <span>range.</span></h1>
+    <h1 class="s02-range-title" id="s02-range-t3"><span>Someone</span> <span>picks</span> <span>one</span> <span>number.</span></h1>
+    <h1 class="s02-range-title" id="s02-range-t4"><span>Where</span> <span>the</span> <span>money</span> <span>is</span> <span>lost.</span></h1>
+
+    <div id="s02-range-panel">
+      <svg id="s02-range-chart" viewBox="0 0 1728 560">
+        <defs>
+          <clipPath id="s02-range-bandclip"><rect id="s02-range-bandclip-r" x="994" y="60" width="0" height="440"/></clipPath>
+        </defs>
+        <g id="s02-range-grid"></g>
+        <rect id="s02-range-focus" x="1007" y="96" width="248" height="374" fill="rgba(47,109,181,.06)" opacity="0"/>
+        <g clip-path="url(#s02-range-bandclip)">
+          <g id="s02-range-bandrest">
+            <path id="s02-range-bandB" fill="rgba(47,109,181,.16)"/>
+            <path id="s02-range-medB" fill="none" stroke="#2f6db5" stroke-width="5" stroke-linejoin="round"/>
+          </g>
+          <path id="s02-range-bandA" fill="rgba(47,109,181,.16)"/>
+          <path id="s02-range-medA" fill="none" stroke="#2f6db5" stroke-width="5" stroke-linejoin="round"/>
+        </g>
+        <line id="s02-range-today" x1="994" y1="86" x2="994" y2="470" stroke="#5f6d72" stroke-width="2" stroke-dasharray="6 6" opacity="0"/>
+        <path id="s02-range-hist" d="M150.0 305.3L174.8 321.6L199.7 332.8L224.5 340.5L249.4 327.6L274.2 281.9L299.0 275.2L323.9 299.0L348.7 341.1L373.5 338.2L398.4 342.9L423.2 326.6L448.1 293.4L472.9 276.7L497.7 303.5L522.6 317.2L547.4 303.0L572.3 330.1L597.1 324.5L621.9 289.6L646.8 297.3L671.6 283.7L696.5 311.0L721.3 321.4L746.1 343.3L771.0 320.7L795.8 294.0L820.6 268.8L845.5 319.5L870.3 327.8L895.2 327.5L920.0 326.5L944.8 325.0L969.7 291.5L994.5 264.4" fill="none" stroke="#172429" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+        <circle id="s02-range-histdot" r="9" fill="#172429" opacity="0"/>
+        <line id="s02-range-lead90" stroke="#2f6db5" stroke-width="2" opacity="0"/>
+        <line id="s02-range-lead50" stroke="#2f6db5" stroke-width="2" opacity="0"/>
+        <circle id="s02-range-dot90" r="8" fill="#2f6db5" opacity="0"/>
+        <circle id="s02-range-dot50" r="8" fill="#2f6db5" opacity="0"/>
+        <text class="s02-range-axis s02-range-date" x="150" y="520">2016-04-18</text>
+        <text class="s02-range-axis s02-range-date" id="s02-range-todaylbl" x="994" y="520" text-anchor="middle" opacity="0">2016-05-22</text>
+        <text class="s02-range-axis s02-range-date" x="1690" y="520" text-anchor="end">2016-06-19</text>
+      </svg>
+      <div id="s02-range-head">CA_3 FOODS, units sold per day</div>
+      <div id="s02-range-legend">
+        <span><i style="background:#172429"></i>sold</span>
+        <span id="s02-range-lg-band"><i style="background:rgba(47,109,181,.30)"></i>q10 to q90</span>
+      </div>
+      <div id="s02-range-pinhead">Next 10 days, total</div>
+      <div class="s02-range-pin" id="s02-range-pin90" style="top:108px"><b id="s02-range-n90">0</b><span>9 in 10 stay below</span></div>
+      <div class="s02-range-pin" id="s02-range-pin50" style="top:292px"><b id="s02-range-n50">0</b><span>median demand</span></div>
+    </div>
+
+    <div id="s02-range-po">
+      <div class="s02-range-col" style="left:40px"><small>Store</small><strong>CA_3</strong></div>
+      <div class="s02-range-col" style="left:290px"><small>Category</small><strong>FOODS</strong></div>
+      <div class="s02-range-col" style="left:580px"><small>Median</small><strong>27,602</strong></div>
+      <div class="s02-range-col" style="left:880px"><small>q90</small><strong>36,794</strong></div>
+      <div id="s02-range-po-rule"></div>
+      <div class="s02-range-col" style="left:1236px"><small>Order</small></div>
+    </div>
+
+    <div id="s02-range-tag">
+      <svg id="s02-range-tagshape" viewBox="0 0 32 32">
+        <path d="M5 6.5h15.2a2 2 0 0 1 1.5.7l7.1 7.9a1.4 1.4 0 0 1 0 1.8l-7.1 7.9a2 2 0 0 1-1.5.7H5a2.5 2.5 0 0 1-2.5-2.5V9A2.5 2.5 0 0 1 5 6.5z" fill="#ffd23f"/>
+        <circle cx="23.6" cy="16" r="1.5" fill="#172429"/>
+      </svg>
+      <svg id="s02-range-q" viewBox="0 0 32 32">
+        <text x="11.6" y="21.2" text-anchor="middle" font-family="Archivo Black" font-size="15" fill="#3a2e00">?</text>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const H = [2863, 2580, 2385, 2251, 2474, 3269, 3385, 2972, 2240, 2291, 2209, 2493, 3070, 3359, 2894, 2655, 2902, 2432, 2528, 3135, 3001, 3238, 2763, 2582, 2202, 2594, 3059, 3496, 2615, 2472, 2476, 2494, 2520, 3102, 3573];
+      const Q10 = [929, 781, 731, 715, 782, 953, 967, 741, 660, 635, 603, 657, 825, 859, 674, 583, 563, 552, 591, 718, 739, 590, 524, 504, 501, 533, 666, 680];
+      const Q50 = [2487, 2252, 2194, 2182, 2340, 2719, 2821, 2427, 2296, 2274, 2227, 2415, 2780, 2896, 2533, 2304, 2281, 2262, 2388, 2710, 2794, 2432, 2260, 2203, 2196, 2330, 2662, 2717];
+      const Q90 = [5114, 4887, 4857, 4854, 5088, 5710, 5945, 5447, 5297, 5321, 5299, 5648, 6202, 6403, 5917, 5595, 5548, 5514, 5736, 6235, 6376, 5877, 5603, 5480, 5477, 5714, 6264, 6337];
+
+      const X0 = 150, X1 = 1690, YB = 470, YMAX = 6500, PH = 374;
+      const step = (X1 - X0) / 62;
+      const X = i => X0 + i * step;
+      const Y = v => YB - v * PH / YMAX;
+      const f = n => n.toFixed(1);
+
+      const NS = "http://www.w3.org/2000/svg";
+      const grid = document.getElementById("s02-range-grid");
+      [0, 2000, 4000, 6000].forEach(v => {
+        const l = document.createElementNS(NS, "line");
+        l.setAttribute("x1", X0); l.setAttribute("x2", X1); l.setAttribute("y1", Y(v)); l.setAttribute("y2", Y(v));
+        l.setAttribute("stroke", v === 0 ? "#b9c0b6" : "#e6e9e3"); l.setAttribute("stroke-width", 2);
+        grid.appendChild(l);
+        const t = document.createElementNS(NS, "text");
+        t.setAttribute("x", X0 - 18); t.setAttribute("y", Y(v) + 10); t.setAttribute("text-anchor", "end");
+        t.setAttribute("class", "s02-range-axis"); t.textContent = v.toLocaleString("en-US");
+        grid.appendChild(t);
+      });
+
+      const histEl = document.getElementById("s02-range-hist");
+      const HL = histEl.getTotalLength();
+      histEl.setAttribute("stroke-dasharray", HL + " " + HL);
+      const dot = document.getElementById("s02-range-histdot");
+      dot.setAttribute("cx", X(34)); dot.setAttribute("cy", Y(H[34]));
+
+      function band(a, b) {
+        let d = "";
+        for (let k = a; k <= b; k++) d += (k === a ? "M" : "L") + f(X(35 + k)) + " " + f(Y(Q90[k]));
+        for (let k = b; k >= a; k--) d += "L" + f(X(35 + k)) + " " + f(Y(Q10[k]));
+        return d + "Z";
+      }
+      function med(a, b) {
+        let d = "";
+        for (let k = a; k <= b; k++) d += (k === a ? "M" : "L") + f(X(35 + k)) + " " + f(Y(Q50[k]));
+        return d;
+      }
+      document.getElementById("s02-range-bandA").setAttribute("d", band(0, 9));
+      document.getElementById("s02-range-bandB").setAttribute("d", band(9, 27));
+      document.getElementById("s02-range-medA").setAttribute("d", "M" + f(X(34)) + " " + f(Y(H[34])) + med(0, 9).replace("M", "L"));
+      document.getElementById("s02-range-medB").setAttribute("d", med(9, 27));
+
+      const xe = X(44);
+      const y90 = Y(Q90[9]), y50 = Y(Q50[9]);
+      const set = (id, o) => { const el = document.getElementById(id); for (const k in o) el.setAttribute(k, o[k]); };
+      set("s02-range-dot90", { cx: xe, cy: y90 });
+      set("s02-range-dot50", { cx: xe, cy: y50 });
+      set("s02-range-lead90", { x1: xe, y1: y90, x2: 1284, y2: 144 });
+      set("s02-range-lead50", { x1: xe, y1: y50, x2: 1284, y2: 328 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00: chart already on screen, sold line drawing toward "today"
+      tl.fromTo("#s02-range-hist", { attr: { "stroke-dashoffset": HL * 0.55 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.55, ease: "power2.inOut" }, 0);
+      tl.fromTo("#s02-range-histdot", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 1.55);
+      // "halfway" (1.64): the line stops at a dashed today marker
+      tl.fromTo(["#s02-range-today", "#s02-range-todaylbl"], { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power3.out" }, 1.64);
+
+      function titleIn(id, t) {
+        tl.fromTo("#" + id + " span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.08, ease: "power2.out" }, t);
+      }
+      function titleOut(id, t) {
+        tl.fromTo("#" + id + " span", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.18, stagger: 0.03, ease: "power2.in", immediateRender: false }, t);
+      }
+      titleIn("s02-range-t1", 0.19);
+      titleOut("s02-range-t1", 2.45);
+      titleIn("s02-range-t2", 2.72);
+      titleOut("s02-range-t2", 8.35);
+      titleIn("s02-range-t3", 8.69);
+      titleOut("s02-range-t3", 12.55);
+      titleIn("s02-range-t4", 12.8);
+
+      // "range" (3.33): the band sweeps out to the right, median draws
+      tl.fromTo("#s02-range-bandclip-r", { attr: { width: 0 } }, { attr: { width: 720 }, duration: 1.2, ease: "expo.inOut" }, 3.0);
+      tl.fromTo("#s02-range-lg-band", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.3);
+
+      // "twenty-seven thousand" (4.92): focus on the next 10 days, pin the median total
+      tl.fromTo("#s02-range-bandrest", { opacity: 1 }, { opacity: 0.16, duration: 0.5, ease: "power2.inOut" }, 4.55);
+      tl.fromTo("#s02-range-focus", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 4.55);
+      tl.fromTo("#s02-range-pinhead", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 4.7);
+      tl.fromTo("#s02-range-dot50", { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 4.85);
+      tl.fromTo("#s02-range-lead50", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 4.92);
+      tl.fromTo("#s02-range-pin50", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.92);
+      const c50 = { v: 0 };
+      tl.to(c50, { v: 27602, duration: 0.75, ease: "power3.out", onUpdate: () => {
+        document.getElementById("s02-range-n50").textContent = Math.round(c50.v).toLocaleString("en-US");
+      } }, 4.92);
+
+      // "thirty-seven thousand" (6.76): pin the q90 total
+      tl.fromTo("#s02-range-dot90", { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 6.69);
+      tl.fromTo("#s02-range-lead90", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 6.76);
+      tl.fromTo("#s02-range-pin90", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 6.76);
+      const c90 = { v: 0 };
+      tl.to(c90, { v: 36794, duration: 0.75, ease: "power3.out", onUpdate: () => {
+        document.getElementById("s02-range-n90").textContent = Math.round(c90.v).toLocaleString("en-US");
+      } }, 6.76);
+
+      // "Someone ... turn that range" (8.69): the purchase order line rises in
+      tl.fromTo("#s02-range-po", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 8.95);
+      tl.fromTo("#s02-range-po .s02-range-col", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.1, ease: "power2.out" }, 9.15);
+
+      // "one number" (10.67): the yellow tag with "?" drops onto the order cell
+      tl.fromTo("#s02-range-tag", { opacity: 0, y: -260, rotation: -14, transformOrigin: "36% 50%" },
+        { opacity: 1, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.3)" }, 10.6);
+      tl.fromTo("#s02-range-q", { opacity: 0, scale: 0.5, transformOrigin: "36% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 10.78);
+
+      // "money is lost" (14.25): the "?" shakes once
+      tl.to("#s02-range-q", { keyframes: [
+        { rotation: -16, duration: 0.08, ease: "power2.out" },
+        { rotation: 13, duration: 0.11, ease: "power2.inOut" },
+        { rotation: -8, duration: 0.1, ease: "power2.inOut" },
+        { rotation: 4, duration: 0.09, ease: "power2.inOut" },
+        { rotation: 0, duration: 0.12, ease: "power2.out" }
+      ] }, 14.2);
+
+      // "So that is the part we built" (15.12): everything but the tag steps back
+      tl.fromTo(["#s02-range-panel", "#s02-range-po"], { opacity: 1 }, { opacity: 0.6, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 15.3);
+
+      tl.set({}, {}, 16.75);
+      window.__timelines["s02-range"] = tl;
+    })();
+  </script>
+</template>

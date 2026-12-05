@@ -1,0 +1,188 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #eceee9; font-family: "Inter", sans-serif; color: #172429; }
+    #s05-query-noise { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: .05; }
+    #s05-query-panel {
+      position: absolute; left: 140px; top: 100px; width: 1640px; height: 880px;
+      background: #ffffff; border: 1px solid #d6dad3; border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(23,36,41,.10); overflow: hidden;
+    }
+    #s05-query-list { position: absolute; left: 0; top: 0; width: 1640px; height: 1132px; }
+    #s05-query-shot { position: absolute; left: 0; top: 0; width: 1631px; height: 1132px; display: block; }
+    .s05-query-dim { position: absolute; left: 0; width: 1640px; background: #ffffff; opacity: 0; }
+    .s05-query-hl { position: absolute; left: 0; width: 1640px; background: rgba(23,36,41,.08); opacity: 0; }
+    .s05-query-rule { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+    #s05-query-sheet {
+      position: absolute; left: 0; top: 100px; width: 1640px; height: 780px;
+      background: #ffffff; border-top: 1px solid #d6dad3;
+    }
+    #s05-query-code {
+      position: absolute; left: 96px; top: 34px; width: 720px; height: 708px;
+      background: #f5f6f3; border: 1px solid #d6dad3; border-radius: 10px; overflow: hidden;
+    }
+    #s05-query-lines { position: absolute; left: 0; top: 24px; width: 720px; }
+    .s05-query-row { position: relative; height: 41px; }
+    .s05-query-ln {
+      position: absolute; left: 0; top: 0; width: 64px; text-align: right;
+      font-family: "JetBrains Mono", monospace; font-size: 28px; line-height: 41px; color: #8c9a9e; opacity: 0;
+    }
+    .s05-query-tx {
+      position: absolute; left: 92px; top: 0; white-space: pre;
+      font-family: "JetBrains Mono", monospace; font-size: 30px; line-height: 41px; color: #33444b; font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    .s05-query-k { color: #172429; font-weight: 700; }
+    .s05-query-s { color: #2b7a57; }
+    .s05-query-n { color: #2f6db5; }
+    #s05-query-caret { position: absolute; left: 92px; top: 28px; width: 17px; height: 34px; background: #172429; opacity: 0; }
+    #s05-query-edge { position: absolute; left: 0; top: 0; width: 6px; height: 708px; background: #c2412d; }
+    .s05-query-band { position: absolute; left: 0; width: 720px; background: rgba(23,36,41,.08); opacity: 0; }
+    .s05-query-band .s05-query-rule { background: #c2412d; }
+    .s05-query-note { position: absolute; left: 904px; width: 660px; opacity: 0; }
+    .s05-query-wire { position: absolute; left: 836px; height: 2px; width: 48px; background: #c2412d; }
+    .s05-query-big { font-family: "Inter", sans-serif; font-weight: 700; font-size: 54px; line-height: 64px; color: #172429; letter-spacing: -0.01em; }
+    .s05-query-small { font-family: "Inter", sans-serif; font-weight: 400; font-size: 36px; line-height: 46px; color: #5f6d72; margin-top: 6px; }
+  </style>
+  <div id="root" data-composition-id="s05-query" data-width="1920" data-height="1080">
+    <svg id="s05-query-noise" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <filter id="s05-query-fibre"><feTurbulence type="fractalNoise" baseFrequency="0.85 0.12" numOctaves="2" seed="7"/></filter>
+      <rect width="1920" height="1080" filter="url(#s05-query-fibre)"/>
+    </svg>
+
+    <div id="s05-query-panel">
+      <div id="s05-query-list">
+        <img id="s05-query-shot" src="assets/screens/a/el_steps.png" alt="Run steps">
+        <div id="s05-query-hl31" class="s05-query-hl" style="top:82px;height:100px;"><div class="s05-query-rule" style="background:#c2412d;"></div></div>
+        <div id="s05-query-hl36" class="s05-query-hl" style="top:584px;height:100px;"><div class="s05-query-rule" style="background:#2b7a57;"></div></div>
+        <div class="s05-query-dim" style="top:0px;height:82px;"></div>
+        <div class="s05-query-dim" style="top:182px;height:402px;"></div>
+        <div class="s05-query-dim" style="top:684px;height:448px;"></div>
+      </div>
+
+      <div id="s05-query-sheet">
+        <div id="s05-query-code">
+          <div id="s05-query-band1" class="s05-query-band" style="top:229px;height:123px;"><div class="s05-query-rule"></div></div>
+          <div id="s05-query-band2" class="s05-query-band" style="top:598px;height:82px;"><div class="s05-query-rule"></div></div>
+          <div id="s05-query-lines"></div>
+          <div id="s05-query-edge"></div>
+          <div id="s05-query-caret"></div>
+        </div>
+        <div id="s05-query-wire1" class="s05-query-wire" style="top:324px;"></div>
+        <div id="s05-query-note1" class="s05-query-note" style="top:268px;">
+          <div class="s05-query-big">Store CA_3, FOODS_3</div>
+          <div class="s05-query-small">sales up to 2016-05-22</div>
+        </div>
+        <div id="s05-query-wire2" class="s05-query-wire" style="top:673px;"></div>
+        <div id="s05-query-note2" class="s05-query-note" style="top:641px;">
+          <div class="s05-query-big">The 10 latest days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // sql_samples[0] from assets/data/real.json, verbatim (trailing spaces trimmed)
+      const SQL = [
+        "WITH sales AS (",
+        "  SELECT",
+        "    date,",
+        "    SUM(units) AS units",
+        "  FROM aot.m5_sales",
+        "  WHERE store_id = 'CA_3'",
+        "    AND dept_id = 'FOODS_3'",
+        "    AND date <= '2016-05-22'",
+        "  GROUP BY date",
+        ")",
+        "SELECT",
+        "  date,",
+        "  units",
+        "FROM sales",
+        "ORDER BY date DESC",
+        "LIMIT 10"
+      ];
+      const KW = /\b(WITH|AS|SELECT|SUM|FROM|WHERE|AND|GROUP|BY|ORDER|DESC|LIMIT)\b/g;
+      function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function paint(line) {
+        return line.split(/('[^']*')/).map(function (p) {
+          if (p.charAt(0) === "'") return '<span class="s05-query-s">' + esc(p) + "</span>";
+          return esc(p)
+            .replace(KW, '<span class="s05-query-k">$1</span>')
+            .replace(/\b(\d+)\b/g, '<span class="s05-query-n">$1</span>');
+        }).join("");
+      }
+      const host = document.getElementById("s05-query-lines");
+      const txs = [], lns = [];
+      SQL.forEach(function (line, i) {
+        const row = document.createElement("div");
+        row.className = "s05-query-row";
+        const ln = document.createElement("div");
+        ln.className = "s05-query-ln";
+        ln.textContent = String(i + 1);
+        const tx = document.createElement("div");
+        tx.className = "s05-query-tx";
+        tx.innerHTML = paint(line);
+        row.appendChild(ln); row.appendChild(tx); host.appendChild(row);
+        txs.push(tx); lns.push(ln);
+      });
+      const starts = []; let total = 0;
+      SQL.forEach(function (l) { starts.push(total); total += Math.max(l.length, 1); });
+      const caret = document.getElementById("s05-query-caret");
+      const CH = 18.0, LH = 41, TOP = 24;
+      const typing = { c: 0 };
+      function render() {
+        const c = typing.c;
+        let cur = -1, curCh = 0;
+        for (let i = 0; i < SQL.length; i++) {
+          const len = Math.max(SQL[i].length, 1);
+          const shown = Math.max(0, Math.min(len, Math.floor(c - starts[i])));
+          txs[i].style.clipPath = shown >= len ? "inset(0 0 0 0)" : "inset(0 calc(100% - " + shown + "ch) 0 0)";
+          lns[i].style.opacity = c > starts[i] ? "1" : "0";
+          if (c > starts[i]) { cur = i; curCh = Math.min(shown, SQL[i].length); }
+        }
+        if (cur < 0) { cur = 0; curCh = 0; }
+        caret.style.left = (92 + curCh * CH + 2) + "px";
+        caret.style.top = (TOP + cur * LH + 4) + "px";
+      }
+      render();
+
+      const tl = gsap.timeline({ paused: true });
+
+      // "Every" (local 0.25): the Critic's ClickHouse step lights up
+      tl.fromTo("#s05-query-hl31", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" },
+        { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 0.25);
+
+      // "real tool call" (1.50 / 1.82): rows that only think recede, the two tool-call rows stay
+      tl.fromTo("#s05-query-list .s05-query-dim", { opacity: 0 }, { opacity: 0.62, duration: 0.45, ease: "power3.out" }, 1.5);
+      tl.fromTo("#s05-query-hl36", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" },
+        { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 1.75);
+
+      // after "call." (2.45): the step row rises to the top and opens into its query
+      tl.to("#s05-query-hl36", { opacity: 0, duration: 0.3, ease: "power2.in" }, 2.2);
+      tl.fromTo("#s05-query-list", { y: 0 }, { y: -82, duration: 0.6, ease: "expo.inOut" }, 2.4);
+      // the sheet's top edge rides on row 31's bottom edge (same start, same ease), so it never slices the row
+      tl.fromTo("#s05-query-sheet", { y: 82, scaleY: 0, transformOrigin: "50% 0%" }, { y: 0, scaleY: 1, duration: 0.6, ease: "expo.inOut" }, 2.4);
+      tl.fromTo("#s05-query-code", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 2.72);
+
+      // "open any step" (3.44): the exact SQL types line by line, done by 4.1
+      tl.fromTo("#s05-query-caret", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 2.88);
+      tl.fromTo(typing, { c: 0 }, { c: total, duration: 1.2, ease: "none", onUpdate: render }, 2.9);
+
+      // as line 8 lands (3.65): the filters that pin the query to the real shelf
+      tl.fromTo("#s05-query-band1", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 3.62);
+      tl.fromTo("#s05-query-wire1", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 3.7);
+      tl.fromTo("#s05-query-note1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 3.75);
+
+      // "read" (4.59 is the word, lines land at 4.1): the result named
+      tl.to("#s05-query-caret", { opacity: 0, duration: 0.2, ease: "power2.in" }, 4.15);
+      tl.fromTo("#s05-query-band2", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 4.12);
+      tl.fromTo("#s05-query-wire2", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 4.2);
+      tl.fromTo("#s05-query-note2", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.25);
+
+      // "exact query" (4.92): the whole query is sealed by the Critic's rule drawing down its edge
+      tl.fromTo("#s05-query-edge", { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, duration: 0.8, ease: "expo.inOut" }, 4.92);
+
+      tl.set({}, {}, 6.15);
+      window.__timelines["s05-query"] = tl;
+    })();
+  </script>
+</template>

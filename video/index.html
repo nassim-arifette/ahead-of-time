@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #eceee9; }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Inter", sans-serif; color: #172429; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="168" data-width="1920" data-height="1080">
+      <div id="s01-shelf" data-composition-id="s01-shelf" data-composition-src="compositions/s01-shelf.html" data-start="0.00" data-duration="10.70" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s02-range" data-composition-id="s02-range" data-composition-src="compositions/s02-range.html" data-start="10.70" data-duration="16.80" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s03-reveal" data-composition-id="s03-reveal" data-composition-src="compositions/s03-reveal.html" data-start="27.50" data-duration="5.80" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s04-team" data-composition-id="s04-team" data-composition-src="compositions/s04-team.html" data-start="33.30" data-duration="24.50" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s05-query" data-composition-id="s05-query" data-composition-src="compositions/s05-query.html" data-start="57.80" data-duration="6.20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s06-decision" data-composition-id="s06-decision" data-composition-src="compositions/s06-decision.html" data-start="64.00" data-duration="18.90" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s07-human" data-composition-id="s07-human" data-composition-src="compositions/s07-human.html" data-start="82.90" data-duration="8.40" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s08-dollars" data-composition-id="s08-dollars" data-composition-src="compositions/s08-dollars.html" data-start="91.30" data-duration="18.90" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s09-sealed" data-composition-id="s09-sealed" data-composition-src="compositions/s09-sealed.html" data-start="110.20" data-duration="13.60" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s10-timemachine" data-composition-id="s10-timemachine" data-composition-src="compositions/s10-timemachine.html" data-start="123.80" data-duration="23.70" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s11-trace" data-composition-id="s11-trace" data-composition-src="compositions/s11-trace.html" data-start="147.50" data-duration="9.90" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s12-end" data-composition-id="s12-end" data-composition-src="compositions/s12-end.html" data-start="157.40" data-duration="10.60" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="music-a" src="assets/audio/music_a.wav" data-start="0" data-duration="91.3" data-track-index="11" data-volume="0.16" data-fade-in="0.8" data-fade-out="2.4"></audio>
+      <audio id="music-b" src="assets/audio/music_b.wav" data-start="89.2" data-duration="78.8" data-track-index="12" data-volume="0.15" data-fade-in="2.0" data-fade-out="3.5"></audio>
+      <audio id="sfx-whoosh-1" src="assets/sfx/whoosh1.mp3" data-start="27.05" data-track-index="13" data-volume="0.45"></audio>
+      <audio id="sfx-pop-1" src="assets/sfx/pop.mp3" data-start="65.48" data-track-index="14" data-volume="0.35"></audio>
+      <audio id="sfx-click" src="assets/sfx/click.mp3" data-start="85.10" data-track-index="15" data-volume="0.5"></audio>
+      <audio id="sfx-pop-2" src="assets/sfx/pop.mp3" data-start="104.52" data-track-index="16" data-volume="0.4"></audio>
+      <audio id="sfx-whoosh-2" src="assets/sfx/whoosh2.mp3" data-start="109.75" data-track-index="17" data-volume="0.35"></audio>
+      <audio id="sfx-stamp" src="assets/sfx/stamp.mp3" data-start="117.45" data-track-index="18" data-volume="0.6"></audio>
+      <audio id="sfx-pop-3" src="assets/sfx/pop.mp3" data-start="122.10" data-track-index="19" data-volume="0.4"></audio>
+      <audio id="sfx-rewind" src="assets/sfx/rewind.mp3" data-start="122.75" data-track-index="20" data-volume="0.4"></audio>
+      <audio id="sfx-pop-4" src="assets/sfx/pop.mp3" data-start="145.00" data-track-index="21" data-volume="0.4"></audio>
+      <audio id="sfx-whoosh-3" src="assets/sfx/whoosh1.mp3" data-start="156.95" data-track-index="22" data-volume="0.35"></audio>
+      <audio id="sfx-riser" src="assets/sfx/riser.mp3" data-start="161.80" data-track-index="23" data-volume="0.3"></audio>
+      <audio id="voice" src="assets/audio/voice.mp3" data-start="0" data-track-index="10" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
