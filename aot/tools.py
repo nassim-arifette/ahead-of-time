@@ -56,7 +56,13 @@ def _df_json(df: pd.DataFrame, limit: int = MAX_ROWS) -> dict:
 
 def _date(v: str, name: str) -> str:
     """Returns the ISO date, or raises ValueError on anything that is not one."""
-    return date.fromisoformat(str(v)).isoformat() if v else _bad(name, v)
+    if not v:
+        return _bad(name, v)
+    s = str(v).strip()
+    # Accept a date, or a datetime at midnight ("2016-05-04 00:00:00", as pandas prints it).
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}([ T]00:00(:00)?)?", s) is None:
+        return _bad(name, v)
+    return date.fromisoformat(s[:10]).isoformat()
 
 
 def _bad(name: str, v) -> None:
@@ -215,12 +221,19 @@ def forecast(cutoff: str, model_size: str = "28M", stores: list[str] | None = No
              "covariates": cached["covariates"].iloc[0].split(","), "sql": forecasting.history_sql(sc).strip()}
     else:
         r = forecasting.run(sc, size=model_size, trace_id=trace_id, note="agent")
-    # small preview so the agent can talk about the numbers without pulling everything
-    prev = db.q(f"""SELECT store_id, item_id, round(sum(q10),1) AS next7_q10, round(sum(q50),1) AS next7_q50,
-                           round(sum(q90),1) AS next7_q90
-                    FROM forecasts WHERE run_id = {{rid:String}} AND horizon <= 7
-                    GROUP BY store_id, item_id ORDER BY next7_q50 DESC LIMIT 10""", rid=r["run_id"])
-    r["top10_next7_days"] = _df_json(prev)["data"]
+    # Small previews so the agent can talk about the numbers without pulling everything.
+    daily = db.q("""SELECT target_date, round(sum(q10)) AS q10, round(sum(q50)) AS q50, round(sum(q90)) AS q90
+                    FROM forecasts WHERE run_id = {rid:String} AND horizon <= 10
+                    GROUP BY target_date ORDER BY target_date""", rid=r["run_id"])
+    r["daily_units_next10_days"] = _df_json(daily)["data"]
+    r["daily_note"] = ("units per day summed over all series of the run; summing per-series q10/q90 gives a "
+                       "wider band than the true total's q10/q90")
+    prev = db.q("""SELECT store_id, item_id, round(sum(q50),1) AS total_7_days_q50, round(sum(q90),1) AS total_7_days_q90
+                   FROM forecasts WHERE run_id = {rid:String} AND horizon <= 7
+                   GROUP BY store_id, item_id ORDER BY total_7_days_q50 DESC LIMIT 10""", rid=r["run_id"])
+    r["top10_series_7_day_totals"] = _df_json(prev)["data"]
+    if level != "item_store":
+        r["warning"] = "dept_store runs are a summary view only: prescribe needs an item_store run"
     return r
 
 
@@ -309,8 +322,8 @@ SCHEMAS = {
                    {"cutoff": {"type": "string", "description": "last observed day, YYYY-MM-DD"},
                     "model_size": {"type": "string", "enum": ["5M", "28M", "123M", "209M"]},
                     "stores": STR_LIST, "dept": {"type": "string"}, "items": STR_LIST,
-                    "level": {"type": "string", "enum": ["item_store", "dept_store"]},
-                    "fresh": {"type": "boolean", "description": "re-run even if the same forecast exists (default false: reuse it)"}},
+                    "level": {"type": "string", "enum": ["item_store", "dept_store"], "description": "item_store (default) is what prescribe needs; dept_store is a summary view only"},
+                    "fresh": {"type": "boolean", "description": "re-run even if the same forecast exists; leave false unless the user asks for a new run"}},
                    ["cutoff"]),
     "prescribe": fn("prescribe", "Turn a forecast run into order-up-to levels with the newsvendor rule: stock to the Cu/(Cu+Co) quantile of demand over lead time (3d) + review period (7d). Returns totals at the median, the q90 and the recommended level, by store and category, plus flagged lines.",
                     {"forecast_run_id": {"type": "string"}, "stores": STR_LIST, "dept": {"type": "string"},

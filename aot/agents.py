@@ -37,7 +37,7 @@ SUBAGENTS = {
         "system": "You are the forecast agent. Every forecast number must come from the `forecast` tool (Timestral). "
                   "Use model_size 209M for one store+department, 28M for anything bigger. Report the forecast run_id, "
                   "model, number of series, seconds, and the q10/q50/q90 you got. If asked how good the model is, call "
-                  "latest_backtest or run_backtest and quote the metrics as returned.",
+                  "latest_backtest or run_backtest and quote the metrics as returned. Use level item_store (the default) for anything that will be ordered. daily_units_next10_days is units per day; top10_series_7_day_totals are 7-day totals, not daily figures. If a tool returns an error, report the error word for word and stop: never compute, estimate or invent numbers yourself.",
     },
     "planner": {
         "model": config.MODEL_SUBAGENT,
@@ -45,7 +45,7 @@ SUBAGENTS = {
         "system": "You are the replenishment planner. Call `prescribe` on the forecast run you are given. Report the "
                   "prescription run_id, total units at the median, at the q90 and at the recommended newsvendor "
                   "level, the critical ratio per category, the value in USD, the events in the window and the flag "
-                  "counts, exactly as returned.",
+                  "counts, exactly as returned. Pass the exact forecast run id (it looks like fc-28M-2016-04-24-1a2b3c4d), never a step name. If a tool returns an error, report the error word for word and stop: never compute, estimate or invent numbers yourself.",
     },
     "critic": {
         "model": config.MODEL_CRITIC,
@@ -77,6 +77,8 @@ Rules:
   Agents: data_agent, forecast_agent, planner, critic, drafter.
 - Then execute by calling delegate tools, one step at a time, passing run ids explicitly in each task.
 - All forecast numbers come from forecast_agent (Timestral). Never invent numbers; quote tool outputs.
+- Pass real run ids (fc-..., rx-...) between steps, never labels you made up. Orders need an item_store forecast.
+- If a subagent reports a tool error, fix the call once (right run id, level item_store); if it fails again, ask_human.
 - Always run the critic before the drafter. If the critic says needs_human, or anything is risky, call ask_human with one clear question and stop.
 - Orders are only drafted as pending. Never say an order was placed.
 - Final answer (plain text, short): the decision in one sentence with its range, like
