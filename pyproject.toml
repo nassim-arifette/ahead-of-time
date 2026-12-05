@@ -1,0 +1,29 @@
+[project]
+name = "ahead-of-time"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Nassim Arifette", email = "nassim.ari@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "clickhouse-connect>=1.14.0",
+    "fastapi>=0.165.1",
+    "langfuse>=5.3.0",
+    "mistralai>=3.11.0",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "timestral",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+ahead-of-time = "ahead_of_time:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+timestral = { git = "https://github.com/mistralai/timestral.git" }
