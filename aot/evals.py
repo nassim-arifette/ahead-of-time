@@ -35,6 +35,30 @@ EVAL_DDL = """CREATE TABLE IF NOT EXISTS eval_scores (
 _table_ready = False
 
 
+# ---------------------------------------------------------------- active time
+# A run's latency counts only the time the desk was working. The clock pauses when a run stops to
+# ask the human (status awaiting_human) and resumes on the reply. state["active_s"] holds the closed
+# segments, state["segment_t0"] the start of the open one (None while paused). States without
+# these keys (older callers, tests) fall back to the wall clock since t0.
+def active_seconds(state: dict) -> float:
+    if "active_s" not in state:
+        t0 = state.get("t0")
+        return time.time() - t0 if t0 is not None else 0.0
+    seg = state.get("segment_t0")
+    return float(state["active_s"]) + (time.time() - seg if seg is not None else 0.0)
+
+
+def pause_clock(state: dict) -> None:
+    if state.get("segment_t0") is not None:
+        state["active_s"] = active_seconds(state)
+        state["segment_t0"] = None
+
+
+def resume_clock(state: dict) -> None:
+    if "active_s" in state and state.get("segment_t0") is None:
+        state["segment_t0"] = time.time()
+
+
 # ---------------------------------------------------------------- steps
 def run_steps(state: dict) -> list[dict]:
     """All steps of the run in order: the ones already persisted (_all_steps) then the live ones."""
@@ -280,8 +304,8 @@ def score_run(state: dict, judge: bool = True) -> dict:
     # Cost after the judge, so it matches the run total (the judge's call is part of the run's log).
     log = state.get("log")
     rows.append(("cost_usd", round(float(log.cost) if log is not None else 0.0, 6), "Mistral tokens x list price"))
-    t0 = state.get("t0")
-    rows.append(("latency_s", round(time.time() - t0, 2) if t0 is not None else 0.0, "wall clock from start to scoring"))
+    rows.append(("latency_s", round(active_seconds(state), 2),
+                 "time the desk was working, from start to scoring, without the wait for a human reply"))
 
     for name, value, comment in rows:
         _post_current(name, value, comment)

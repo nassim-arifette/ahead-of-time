@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ahead of Time: inventory desk</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -40,8 +41,42 @@
   /* ---------- top bar */
   .top { background: var(--ink); color: #e9eeea; }
   .top-in { max-width: 1440px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; height: 58px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-stretch: 118%; font-weight: 760; font-size: 17px; letter-spacing: -.01em; }
-  .brand svg { flex: none; }
+  .brand { display: flex; align-items: center; gap: 10px; font-stretch: 125%; font-weight: 780; font-size: 17px; letter-spacing: -.015em; }
+  .brand .logo { flex: none; display: block; }
+
+  /* ---------- motion: every animation answers something that just happened */
+  :root { --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1); }
+  /* the logo's clock: winds forward once on load, then turns while the agents work */
+  .logo .hand-m, .logo .hand-h { transform-box: view-box; transform-origin: 11.5px 16px; }
+  .logo .hand-m { animation: wind 1.1s var(--ease-out) .15s both; }
+  .logo .hand-h { animation: wind-h 1.1s var(--ease-out) .15s both; }
+  body.busy .logo .hand-m { animation: spin 1.6s linear infinite; }
+  body.busy .logo .hand-h { animation: spin 19.2s linear infinite; }
+  @keyframes wind { from { transform: rotate(-360deg); } to { transform: rotate(0); } }
+  @keyframes wind-h { from { transform: rotate(-30deg); } to { transform: rotate(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes drop { 0% { opacity: 0; transform: translateY(-12px) scale(.98); } 70% { transform: translateY(2px); } 100% { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 63, 0); } 40% { box-shadow: 0 0 0 8px rgba(255, 210, 63, .45); } }
+
+  .enter { animation: rise .45s var(--ease-out) both; }
+  .view-in { animation: fade .3s ease-out both; }
+  details.step.new { animation: slide-in .35s var(--ease-out) both; }
+  .plan li.just::before { animation: pop .45s var(--ease-spring) both; }
+  .needs-you { animation: drop .5s var(--ease-out) both, nudge 1.4s ease-out .5s 2; }
+  .bar .so, .bar .ov { transition: width .8s var(--ease-out); }
+  .bars.pre .so, .bars.pre .ov { width: 0 !important; }
+  .fact .v, .score .v { transition: color .3s; }
+  .btn, nav.views button, .chip, select { transition: background-color .15s, color .15s, border-color .15s, transform .1s; }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+  details.step .body { animation: fade .2s ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
   nav.views { display: flex; gap: 2px; height: 100%; }
   nav.views button { background: none; border: 0; color: #aebbb7; padding: 0 14px; cursor: pointer; font-weight: 550;
                      border-bottom: 3px solid transparent; height: 100%; }
@@ -57,7 +92,7 @@
   .cmd-in { max-width: 1440px; margin: 0 auto; padding: 16px 24px 14px; display: grid; gap: 12px;
             grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .ask-box { display: flex; border: 1.5px solid var(--ink); border-radius: var(--r-md); background: #fff; overflow: hidden; }
-  .ask-box textarea { flex: 1; border: 0; resize: none; padding: 11px 14px; min-height: 46px; height: 46px; font-size: 15px; outline: none; }
+  .ask-box textarea { flex: 1; border: 0; resize: none; padding: 11px 14px; min-height: 46px; height: 46px; font-size: 15px; outline: none; overflow-y: auto; }
   .ask-box:focus-within { box-shadow: 0 0 0 3px var(--tag); }
   .ask-box button { border-radius: 0; }
   .presets { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); }
@@ -81,7 +116,8 @@
   /* ---------- page */
   main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
   .desk { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(0, 8fr); gap: 20px; align-items: start; }
-  @media (max-width: 1080px) { .desk { grid-template-columns: 1fr; } .cmd-in { grid-template-columns: 1fr; } }
+  @media (max-width: 1080px) { .desk { grid-template-columns: minmax(0, 1fr); } .cmd-in { grid-template-columns: minmax(0, 1fr); }
+                               .flow { position: static; max-height: 70vh; } }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; }
   .panel + .panel, .stack > * + * { margin-top: 16px; }
   h2 { font-size: 13px; font-weight: 650; color: var(--muted); margin: 0 0 10px; letter-spacing: .01em; }
@@ -210,7 +246,9 @@
 
   /* ---------- dollars-lost bars (backtest, reveal) */
   .bars { display: grid; gap: 8px; margin: 10px 0 4px; }
-  .bar { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 96px; gap: 12px; align-items: center; font-size: 13.5px; }
+  .bar { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 88px 92px; gap: 12px; align-items: center; font-size: 13.5px; }
+  .bar .fill { text-align: right; color: var(--muted); font-size: 12.5px; }
+  .bar.ours .fill { color: var(--ink); font-weight: 600; }
   .bar .track { height: 22px; background: #f2f3f0; border-radius: 3px; overflow: hidden; display: flex; }
   .bar .so { background: var(--short); } .bar .ov { background: #8c9a9e; }
   .bar.ours .name { font-weight: 700; }
@@ -220,14 +258,18 @@
   .headline.worse { color: var(--short); }
 
   .view-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
-  @media (max-width: 1080px) { .view-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1080px) { .view-grid { grid-template-columns: minmax(0, 1fr); } }
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13.5px; }
   .kv dt { color: var(--muted); } .kv dd { margin: 0; }
 
   @media (max-width: 640px) {
-    .top-in { gap: 12px; padding: 0 14px; } .health { display: none; } nav.views button { padding: 0 8px; }
+    .top-in { gap: 12px; padding: 0 14px; } .health { display: none; }
+    .brand { white-space: nowrap; font-size: 15px; }
+    nav.views { overflow-x: auto; } nav.views button { padding: 0 8px; white-space: nowrap; }
+    .presets .sep { display: none; }
+    .ask-box { flex-direction: column; } .ask-box textarea { flex: none; }
     main, .cmd-in { padding-left: 14px; padding-right: 14px; }
-    .bar { grid-template-columns: 1fr 80px; } .bar .track { grid-column: 1 / -1; grid-row: 2; }
+    .bar { grid-template-columns: minmax(0, 1fr) auto auto; } .bar .track { grid-column: 1 / -1; grid-row: 2; }
   }
 </style>
 </head>
@@ -235,8 +277,14 @@
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 5h15l5 8-5 8H3z" fill="#ffd23f"/><circle cx="17" cy="13" r="2" fill="#172429"/></svg>
-      Ahead of Time
+      <svg class="logo" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 6.5h15.2a2 2 0 0 1 1.5.7l7.1 7.9a1.4 1.4 0 0 1 0 1.8l-7.1 7.9a2 2 0 0 1-1.5.7H5a2.5 2.5 0 0 1-2.5-2.5V9A2.5 2.5 0 0 1 5 6.5z" fill="#ffd23f"/>
+        <circle cx="11.5" cy="16" r="6" fill="#172429"/>
+        <path class="hand-h" d="M11.5 16l3.3 1.9" stroke="#ffd23f" stroke-width="1.9" stroke-linecap="round"/>
+        <path class="hand-m" d="M11.5 16V11.6" stroke="#ffd23f" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="23.6" cy="16" r="1.5" fill="#172429"/>
+      </svg>
+      <span>Ahead of Time</span>
     </div>
     <nav class="views" role="tablist" aria-label="Views">
       <button role="tab" data-view="desk" aria-selected="true">Desk</button>
@@ -350,12 +398,17 @@ const POLICY_NAMES = {timestral_newsvendor: "Our order (Timestral + newsvendor)"
 
 /* ------------------------------------------------------------ state */
 let currentRun = null, pollTimer = null, renderedSteps = 0, lastRx = null, lastStatus = null, finalizePolls = 0;
+let doneBefore = new Set();   // plan steps already ticked, so only new ticks pop
 
 /* ------------------------------------------------------------ views */
 const LOADERS = {desk: () => {}, backtest: loadBacktest, spend: loadBudget, history: loadHistory};
 function showView(name) {
   document.querySelectorAll("nav.views button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === name)));
-  for (const k of Object.keys(LOADERS)) $("view-" + k).hidden = k !== name;
+  for (const k of Object.keys(LOADERS)) {
+    const v = $("view-" + k);
+    v.hidden = k !== name;
+    if (k === name) { v.classList.remove("view-in"); void v.offsetWidth; v.classList.add("view-in"); }
+  }
   LOADERS[name]();
 }
 document.querySelectorAll("nav.views button").forEach(b => b.onclick = () => showView(b.dataset.view));
@@ -389,11 +442,15 @@ async function launch(path, body) {
   } finally { btns.forEach(b => b.disabled = false); }
 }
 $("askBtn").onclick = () => { const q = $("q").value.trim(); if (q) launch("/api/ask", {question: q}); else $("q").focus(); };
+// The question box grows with its text instead of scrolling inside two lines.
+const fitQ = () => { const q = $("q"); q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight + 2, 160) + "px"; };
+$("q").addEventListener("input", fitQ);
+window.addEventListener("resize", fitQ);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("askBtn").click(); } });
 $("weeklyBtn").onclick = () => launch("/api/weekly", {store: $("store").value, dept: $("dept").value});
 
 function openRun(runId, first) {
-  currentRun = runId; renderedSteps = 0; lastRx = null; lastStatus = null; finalizePolls = 0;
+  currentRun = runId; renderedSteps = 0; lastRx = null; lastStatus = null; finalizePolls = 0; doneBefore = new Set();
   $("steps").innerHTML = ""; $("rx").innerHTML = ""; $("chartBox").innerHTML = "";
   $("reveal").innerHTML = ""; $("reveal").dataset.for = "";
   $("answer").innerHTML = `<div class="empty-hero"><p class="big">The desk is working on it.</p><p>Follow the agents on the left. The decision lands here.</p></div>`;
@@ -420,6 +477,7 @@ function poll() {
 
 /* ------------------------------------------------------------ render one run */
 function render(st) {
+  document.body.classList.toggle("busy", st.status === "running");
   renderHead(st);
   renderPlan(st.plan, st.steps || [], st.status);
   renderSteps(st.steps || []);
@@ -459,6 +517,8 @@ function renderPlan(plan, steps, status) {
     const done = used[s.agent] <= (reports[s.agent] || 0) || status === "done";
     let cls = done ? "done" : "";
     if (!done && !nowSet && status === "running") { cls = "now"; nowSet = true; }
+    const id = s.agent + "#" + used[s.agent];
+    if (done && !doneBefore.has(id)) { doneBefore.add(id); cls += " just"; }
     return `<li class="${cls}"><div>${agentTag(s.agent)} <span class="task">${esc(s.task)}</span></div></li>`;
   }).join("");
 }
@@ -469,7 +529,12 @@ function renderSteps(steps) {
   if (!steps.length) { if (!renderedSteps) box.innerHTML = '<div class="log-empty">Waiting for the first step.</div>'; return; }
   if (renderedSteps === 0 || steps.length < renderedSteps) { box.innerHTML = ""; renderedSteps = 0; }
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-  for (let i = renderedSteps; i < steps.length; i++) box.appendChild(stepEl(steps[i]));
+  for (let i = renderedSteps; i < steps.length; i++) {
+    const el = stepEl(steps[i]);
+    el.classList.add("new");
+    el.style.animationDelay = Math.min(i - renderedSteps, 12) * 40 + "ms";
+    box.appendChild(el);
+  }
   renderedSteps = steps.length;
   if (atBottom) box.scrollTop = box.scrollHeight;
 }
@@ -567,7 +632,7 @@ function renderDecision(st) {
   if (ans.dataset.for !== key) {
     ans.dataset.for = key;
     if (st.answer && st.status === "error") ans.innerHTML = `<h2>The run failed</h2><p class="err">${esc(st.answer)}</p>`;
-    else if (st.answer) ans.innerHTML = answerHTML(st.answer);
+    else if (st.answer) { ans.innerHTML = answerHTML(st.answer); ans.classList.remove("enter"); void ans.offsetWidth; ans.classList.add("enter"); }
     else if (st.status === "awaiting_human") ans.innerHTML = `<div class="empty-hero"><p class="big">Waiting for your answer above.</p></div>`;
   }
   if (st.rx_run_id && st.rx_run_id !== lastRx) { lastRx = st.rx_run_id; loadPrescription(st.rx_run_id); }
@@ -590,8 +655,10 @@ function rulerHTML(median, q90, pick, days) {
     <div class="ruler-note">Units over the next ${esc(days || 10)} days. The order sits where a missed sale and a leftover unit cost the same on average, set per category by margin and spoilage.</div>
   </div>`;
 }
-function settleRuler(root) { requestAnimationFrame(() => requestAnimationFrame(() =>
-  root.querySelectorAll(".ruler-tag").forEach(t => { t.style.left = t.dataset.left; }))); }
+// A short timeout, not requestAnimationFrame: rAF never fires in a hidden tab, and the bars and
+// the tag would stay at zero there.
+function settleRuler(root) { setTimeout(() =>
+  root.querySelectorAll(".ruler-tag").forEach(t => { t.style.left = t.dataset.left; }), 60); }
 
 async function loadPrescription(rx) {
   const box = $("rx");
@@ -616,6 +683,7 @@ async function loadPrescription(rx) {
       <tbody>${rows}<tr class="total"><td colspan="2">Total</td><td class="r">${fmt(t.lines)}</td><td class="r">${fmt(t.units_median)}</td>
       <td class="r">${fmt(t.units_q90)}</td><td class="r">${fmt(t.units_order_up_to)}</td><td></td><td class="r">${usd(t.value_usd)}</td><td></td></tr></tbody></table></div>
       <p class="muted small">Prescription ${esc(rx)}, forecast ${esc(p.forecast_run_id)}. Service level is the share of days the shelf should not run out.</p>`;
+    box.classList.remove("enter"); void box.offsetWidth; box.classList.add("enter");
     settleRuler(box);
     renderChartPicker(p);
   } catch (e) { box.innerHTML = `<p class="err">Could not load the order: ${esc(e.message)}</p>`; }
@@ -686,21 +754,25 @@ function renderReveal(st) {
   $("revealBtn").onclick = async () => {
     $("revealBtn").disabled = true;
     $("revealOut").innerHTML = '<p class="muted small">Scoring in ClickHouse.</p>';
-    try { $("revealOut").innerHTML = revealHTML(await api(`/api/runs/${encodeURIComponent(st.run_id)}/reveal`, {method: "POST"})); }
+    try { $("revealOut").innerHTML = revealHTML(await api(`/api/runs/${encodeURIComponent(st.run_id)}/reveal`, {method: "POST"})); growBars($("revealOut")); }
     catch (e) { $("revealOut").innerHTML = `<p class="err">Could not score the order: ${esc(e.message)}</p>`; $("revealBtn").disabled = false; }
   };
 }
 
 function costBars(rows) {
   const max = Math.max(1, ...rows.map(r => +r.total_cost_usd || 0));
-  return `<div class="bars">${rows.map(r => {
+  return `<div class="bars pre">${rows.map(r => {
     const so = 100 * (+r.stockout_cost_usd || 0) / max, ov = 100 * (+r.overstock_cost_usd || 0) / max;
     const ours = r.policy === "timestral_newsvendor";
     return `<div class="bar${ours ? " ours" : ""}"><span class="name">${esc(POLICY_NAMES[r.policy] || r.policy)}</span>
       <span class="track" title="stockouts ${usd(r.stockout_cost_usd)}, leftovers ${usd(r.overstock_cost_usd)}"><span class="so" style="width:${so}%"></span><span class="ov" style="width:${ov}%"></span></span>
-      <span class="val">${usd(r.total_cost_usd)}</span></div>`; }).join("")}</div>
-    <div class="legend"><span><span class="sw" style="background:var(--short)"></span>margin lost to stockouts</span><span><span class="sw" style="background:#8c9a9e"></span>cost of leftover stock</span></div>`;
+      <span class="val">${usd(r.total_cost_usd)}</span>
+      <span class="fill" title="share of demand served from the shelf">${r.fill_rate === undefined || r.fill_rate === null ? "" : pct(r.fill_rate, 0) + " served"}</span></div>`; }).join("")}</div>
+    <div class="legend"><span><span class="sw" style="background:var(--short)"></span>margin lost to stockouts</span><span><span class="sw" style="background:#8c9a9e"></span>cost of leftover stock</span><span>served = share of demand met from the shelf</span></div>`;
 }
+
+function growBars(root) { setTimeout(() =>
+  root.querySelectorAll(".bars.pre").forEach(b => b.classList.remove("pre")), 60); }
 
 function revealHTML(r) {
   const h = r.headline;
@@ -825,6 +897,7 @@ async function loadBacktest() {
           <th class="r">wMAPE median</th><th class="r">wMAPE naive</th><th class="r">Coverage</th></tr></thead><tbody>${fm}</tbody></table></div>
         <p class="muted small">Lower is better for every column but coverage. Backtest ${esc(b.backtest_id)}, ${esc(b.model)}, data up to ${esc(b.cutoff)}.</p>
       </section></div>`;
+    growBars(el);
   } catch (e) { el.innerHTML = `<div class="panel err">Could not load the backtest: ${esc(e.message)}</div>`; }
 }
 
@@ -876,7 +949,8 @@ async function loadHealth() {
   } catch (_) { /* LEDs stay grey */ }
 }
 
-initMeta(); loadHealth(); loadOrders();
+initMeta(); loadHealth(); loadOrders(); fitQ();
+if (document.fonts) document.fonts.ready.then(fitQ);   // Archivo wraps differently from the fallback font
 </script>
 </body>
 </html>

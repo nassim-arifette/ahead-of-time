@@ -21,6 +21,7 @@ import pandas as pd
 from langfuse import propagate_attributes
 
 from . import config, db, timemachine, tools
+from .evals import active_seconds, pause_clock, resume_clock
 from .llm import RunLog, chat, json_reply, langfuse, parse_args, text
 
 SUBAGENTS = {
@@ -54,9 +55,15 @@ SUBAGENTS = {
                   "events in the protection window and how much they lifted sales in past years (event_uplift), lines "
                   "flagged wide_range / new_item / intermittent / price_drop_in_window / jump_vs_last_period, and "
                   "whether the recommended level sits between the median and the q90 for a sensible reason. "
+                  "Get the units sold over the same number of days just before the order date, for the same "
+                  "store and department, with one run_sql query on m5_sales (last_period_units). "
                   "Reply ONLY with JSON: {\"verdict\": \"approve\"|\"adjust\"|\"needs_human\", \"issues\": [..], "
-                  "\"adjustments\": [..], \"evidence\": [..]}. Choose needs_human when an order is unusual, the "
-                  "value is above $25,000 for one store, or you are not sure.",
+                  "\"adjustments\": [..], \"evidence\": [..], \"checks\": {\"order_units\": n, \"q90_units\": n, "
+                  "\"last_period_units\": n}}. The size of an order is not a reason to escalate: a big store "
+                  "orders big. Choose needs_human only when (a) the recommended total is more than 1.3 times "
+                  "the q90 total, (b) it is more than 1.5 times last_period_units, or (c) flagged lines remain "
+                  "that you cannot explain with evidence (an event uplift, a price drop, a new item). Say which "
+                  "rule fired, with its numbers. Otherwise approve, or adjust with the change and its reason.",
     },
     "drafter": {
         "model": config.MODEL_SUBAGENT,
@@ -134,7 +141,7 @@ def _persist_run(state: dict, status: str) -> None:
             "status": status, "trace_id": state.get("trace_id") or "",
             "trace_url": state.get("trace_url") or "", "cost_usd": log.cost,
             "input_tokens": log.tokens_in, "output_tokens": log.tokens_out,
-            "latency_s": time.time() - state["t0"],
+            "latency_s": active_seconds(state),
         }]))
     except Exception as e:
         print("agent_runs insert failed:", e)
@@ -222,10 +229,13 @@ def _execute(state: dict, root_input: dict) -> None:
                 if outcome == "done":
                     try:
                         from . import evals
-                        state["scores"] = evals.score_run(state)
+                        state["scores"] = evals.score_run(state)   # posts cost_usd with the other scores
                     except Exception as e:
                         state["scores"] = {"error": str(e)}
-                root.score_trace(name="cost_usd", value=float(state["log"].cost))
+                elif outcome == "error":
+                    # No score_run for a failed run, so its cost is posted here, once. A run that
+                    # stops to ask the human posts nothing yet: the resumed run scores the total.
+                    root.score_trace(name="cost_usd", value=float(state["log"].cost))
         langfuse.flush()
         try:
             state["trace_url"] = langfuse.get_trace_url(trace_id=state["trace_id"])
@@ -236,6 +246,7 @@ def _execute(state: dict, root_input: dict) -> None:
         print("run finalisation failed:", e)
     finally:
         timemachine.AS_OF.reset(as_of_token)
+        pause_clock(state)   # the human's thinking time is not the desk's latency
         # Last step: only now may the UI stop polling or a human reply resume the run.
         state["status"] = outcome
 
@@ -250,6 +261,7 @@ def start(question: str, trigger: str = "question", background: bool = True,
     state = {
         "run_id": run_id, "question": question, "trigger": trigger, "status": "running", "as_of": as_of,
         "started_at": datetime.now(timezone.utc), "t0": time.time(), "plan": None,
+        "active_s": 0.0, "segment_t0": time.time(),
         "trace_id": langfuse.create_trace_id(seed=run_id), "log": RunLog(run_id),
         "messages": [{"role": "system", "content": ORCH_SYSTEM}, {"role": "user", "content": question}],
     }
@@ -268,6 +280,7 @@ def reply(run_id: str, answer: str, background: bool = True) -> dict:
         if state["status"] != "awaiting_human":
             raise ValueError("run is not waiting for a human")
         state["status"] = "running"
+        resume_clock(state)
         pc = state.pop("pending_tool_call")
     state["messages"].append({"role": "tool", "tool_call_id": pc["id"], "name": pc["name"],
                               "content": f"Human operator answered: {answer}"})
@@ -296,7 +309,7 @@ def public_state(state: dict) -> dict:
     log: RunLog = state["log"]
     out["cost_usd"] = round(log.cost, 5)
     out["tokens"] = {"input": log.tokens_in, "output": log.tokens_out}
-    out["elapsed_s"] = round(time.time() - state["t0"], 1)
+    out["elapsed_s"] = round(active_seconds(state), 1)
     out["steps"] = state.get("_all_steps", []) + [
         {k: (v.isoformat() if isinstance(v, datetime) else v) for k, v in s.items()} for s in log.steps]
     return out

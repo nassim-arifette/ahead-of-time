@@ -121,6 +121,12 @@ def ast_check(q: str) -> str | None:
     return None
 
 
+# A LIMIT that already ends the query: "LIMIT n", "LIMIT m, n", "LIMIT n OFFSET m", with or without
+# WITH TIES. Appending a second LIMIT after any of these is a syntax error. "LIMIT n BY col" is not
+# one: it limits per group, and a final LIMIT may still follow it.
+FINAL_LIMIT = re.compile(r"\bLIMIT\s+\d+(?:\s*,\s*\d+|\s+OFFSET\s+\d+)?(?:\s+WITH\s+TIES)?\s*$", re.I)
+
+
 def run_sql(query: str) -> dict:
     if not SAFE_SQL.match(query) or FORBIDDEN.search(query):
         return {"error": "read-only: only SELECT / WITH / DESCRIBE / SHOW / EXPLAIN are allowed"}
@@ -140,7 +146,7 @@ def run_sql(query: str) -> dict:
     except PermissionError as e:
         return {"error": str(e)}
     q = query.strip().rstrip(";")
-    if re.match(r"^\s*(WITH|SELECT)", q, re.I) and not re.search(r"\bLIMIT\s+\d+\s*$", q, re.I):
+    if re.match(r"^\s*(WITH|SELECT)", q, re.I) and not FINAL_LIMIT.search(q):
         q = f"{q}\nLIMIT {MAX_ROWS + 1}"
     t = time.time()
     df = db.client().query_df(q, settings={"readonly": 2, "max_execution_time": 120,
@@ -220,7 +226,9 @@ def forecast(cutoff: str, model_size: str = "28M", stores: list[str] | None = No
              "seconds_when_made": float(cached["seconds"].iloc[0]),
              "covariates": cached["covariates"].iloc[0].split(","), "sql": forecasting.history_sql(sc).strip()}
     else:
-        r = forecasting.run(sc, size=model_size, trace_id=trace_id, note="agent")
+        # Calendar covariates (SNAP, events) on; price off: it cost 1.6x the time for no dollar gain
+        # in the backtest (fc-28M-2016-04-24-670f211d vs -c460bfc6).
+        r = forecasting.run(sc, size=model_size, use_price=False, trace_id=trace_id, note="agent")
     # Small previews so the agent can talk about the numbers without pulling everything.
     daily = db.q("""SELECT target_date, round(sum(q10)) AS q10, round(sum(q50)) AS q50, round(sum(q90)) AS q90
                     FROM forecasts WHERE run_id = {rid:String} AND horizon <= 10
