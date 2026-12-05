@@ -1,0 +1,13 @@
+{
+  "forecast_run_id": "fc-209M-2016-05-22-0bb4f139",
+  "rows": 23044,
+  "series": 823,
+  "first_day": "2016-05-23 00:00:00",
+  "last_day": "2016-06-19 00:00:00",
+  "model": "timestral-209M",
+  "cutoff": "2016-05-22 00:00:00",
+  "made_at": "2026-12-05 12:19:51.660000",
+  "sha256": "81a0c5bf926eb3605951673338029038005a0199c83c705ba8f8ca0765f7eb10",
+  "sealed_at": "2026-12-05T12:34:24.939159+00:00",
+  "how_to_verify": "uv run python -m aot.receipt verify --forecast-run fc-209M-2016-05-22-0bb4f139"
+}
