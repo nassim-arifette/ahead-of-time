@@ -61,7 +61,9 @@ def create_views() -> None:
 _SALES = re.compile(r"\bm5_sales\b(?!_)", re.I)
 _FCST = re.compile(r"\bforecasts\b(?!_)", re.I)
 _HOLDOUT = re.compile(r"\bm5_holdout\b", re.I)
-_FUTURE_TABLES = re.compile(r"\b(m5_sales_wide|backtest_results|prescriptions|orders|eval_scores)\b", re.I)
+# agent_steps / agent_runs hold the tool outputs of earlier runs, backtests against later sales included.
+_FUTURE_TABLES = re.compile(
+    r"\b(m5_sales_wide|backtest_results|prescriptions|orders|eval_scores|agent_steps|agent_runs)\b", re.I)
 
 
 def rewrite(sql: str, as_of: str | None = None) -> str:

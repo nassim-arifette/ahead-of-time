@@ -79,6 +79,42 @@ def _check_list(vs: list[str] | None, pattern: re.Pattern, name: str) -> list[st
 
 
 # ---------------------------------------------------------------- tool impls
+SEALED_TABLES = {"m5_holdout", "holdout_opens"}
+
+
+def ast_check(q: str) -> str | None:
+    """Let ClickHouse parse the query and check what it really reads, whatever the spelling.
+
+    The regexes above are a fast first filter; comments, backticks or odd spacing can slip past
+    them. The parsed AST cannot: any table function, any table outside the `aot` database, the
+    sealed holdout tables, or a SETTINGS clause (which could lift the time and row limits) is
+    refused. Returns an error message, or None when the query is allowed."""
+    try:
+        raw = db.client().raw_query(f"EXPLAIN AST {q}", settings={"readonly": 2}, fmt="TabSeparatedRaw")
+    except Exception as e:  # unparsable SQL is refused, not run
+        return f"could not parse the query: {str(e)[:300]}"
+    prev = ""
+    for line in raw.decode("utf-8", "replace").splitlines():
+        node = line.strip()
+        # A table function is a Function node placed directly under a TableExpression.
+        if node.startswith("TableFunction") or (prev == "TableExpression" and node.startswith("Function ")):
+            return "table functions (url, s3, file, remote, merge, ...) are not allowed"
+        if re.match(r"Function (dictGet|joinGet|dictHas)", node, re.I):
+            return "dictionary and join-table lookups are not allowed"
+        prev = node.split(" (")[0]
+        if node == "Set" or node.startswith("Set "):
+            return "SETTINGS clauses are not allowed"
+        if node.startswith("TableIdentifier"):
+            parts = node.split()
+            name = parts[1] if len(parts) > 1 else ""
+            db_name, _, table = name.rpartition(".")
+            if db_name and db_name.strip("`") != config.CH_DB:
+                return f"only tables of the {config.CH_DB!r} database can be read"
+            if table.strip("`") in SEALED_TABLES:
+                return "m5_holdout is sealed: agents cannot read it"
+    return None
+
+
 def run_sql(query: str) -> dict:
     if not SAFE_SQL.match(query) or FORBIDDEN.search(query):
         return {"error": "read-only: only SELECT / WITH / DESCRIBE / SHOW / EXPLAIN are allowed"}
@@ -86,6 +122,13 @@ def run_sql(query: str) -> dict:
         return {"error": "table functions (url, s3, file, remote, merge, ...) and system tables are not allowed"}
     if HOLDOUT.search(query):
         return {"error": "m5_holdout is sealed: agents cannot read it"}
+    # The AST check reads the query as the agent wrote it. The time-machine rewrite below turns
+    # m5_sales into the parameterized view m5_sales_asof(as_of=...), which ClickHouse parses as a
+    # table function: checked after the rewrite, every sales query of a replay would be refused.
+    # Checked before, an agent that writes m5_sales_asof(as_of='<later day>') itself is refused.
+    bad = ast_check(query.strip().rstrip(";"))
+    if bad:
+        return {"error": bad}
     try:  # raises on the holdout; in a time-machine run, points sales/forecasts at the as-of views
         query = timemachine.rewrite(query)
     except PermissionError as e:
@@ -287,10 +330,43 @@ IMPLS = {"run_sql": run_sql, "calendar_events": calendar_events, "event_uplift":
 TRACE_AWARE = {"forecast", "draft_order"}
 
 
+def _cutoff_of(sql: str, run_id: str) -> str | None:
+    df = db.q(sql, rid=run_id)
+    v = df.iloc[0, 0] if len(df) else None
+    return None if v is None or pd.isna(v) else str(v)[:10]
+
+
+def asof_guard(name: str, args: dict, as_of: str | None) -> str | None:
+    """In a time-machine run, the reason this call is refused, or None if it may run.
+
+    run_sql and event_uplift are already rewritten to the as-of views. The other tools take ids
+    and dates from the model, so they are checked here: nothing made from data after as_of."""
+    if not as_of:
+        return None
+    if name in ("run_backtest", "latest_backtest"):
+        return f"time machine (as of {as_of}): backtests score against sales that have not happened yet"
+    if name == "forecast" and _date(args.get("cutoff"), "cutoff") > as_of:
+        return f"time machine: the last observed day is {as_of}; use cutoff {as_of} or earlier"
+    if name == "prescribe":
+        rid = _check(args.get("forecast_run_id"), RUN_ID_RE, "forecast_run_id")
+        cut = _cutoff_of("SELECT max(cutoff) FROM forecasts WHERE run_id = {rid:String}", rid)
+        if cut and cut > as_of:
+            return f"time machine: forecast run {rid} was made from data up to {cut}, after {as_of}"
+    if name == "draft_order":
+        rid = _check(args.get("prescription_run_id"), RUN_ID_RE, "prescription_run_id")
+        cut = _cutoff_of("SELECT max(order_date) FROM prescriptions WHERE run_id = {rid:String}", rid)
+        if cut and cut > as_of:
+            return f"time machine: prescription run {rid} is dated {cut}, after {as_of}"
+    return None
+
+
 def call(name: str, args: dict, agent: str, log: RunLog) -> dict:
     with langfuse.start_as_current_observation(name=f"tool.{name}", as_type="tool", input=args) as obs:
         t = time.time()
         try:
+            refused = asof_guard(name, args, timemachine.AS_OF.get())
+            if refused:
+                raise PermissionError(refused)
             if name in TRACE_AWARE:
                 args = {**args, "trace_id": langfuse.get_current_trace_id() or ""}
             out = IMPLS[name](**args)

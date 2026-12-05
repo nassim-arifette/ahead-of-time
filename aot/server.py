@@ -21,7 +21,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, config, db
+from . import agents, config, db, timemachine
 
 WEB_DIR = config.ROOT / "web"
 
@@ -167,11 +167,20 @@ class ReplyBody(BaseModel):
     answer: str = Field(min_length=1, max_length=4000)
 
 
+class ReplayBody(BaseModel):
+    event: str = Field(min_length=1, max_length=60)
+    date: str | None = None   # event date, to pick one year when an event has several decision points
+    store: str = "CA_3"
+    dept: str = "FOODS_3"
+
+
 # ------------------------------------------------------------------ trigger and runs
 @app.get("/api/meta")
 def meta() -> dict:
     return {"stores": STORES, "depts": DEPTS, "default_store": "CA_3", "default_dept": "FOODS_3",
-            "last_observed": config.M5_LAST_OBSERVED, "backtest_cutoff": config.BACKTEST_CUTOFF}
+            "last_observed": config.M5_LAST_OBSERVED, "backtest_cutoff": config.BACKTEST_CUTOFF,
+            "decision_points": [{**p, "as_of": timemachine.as_of_for(p["date"])}
+                                for p in timemachine.DECISION_POINTS]}
 
 
 def _state_out(state: dict) -> dict:
@@ -195,6 +204,107 @@ def weekly(body: WeeklyBody) -> dict:
     except Exception as e:
         raise ch_error(e) from e
     return _state_out(agents.start(question, trigger="weekly"))
+
+
+_views_ready = False
+
+
+def replay_question(event: str, event_date: str, as_of: str, store: str, dept: str) -> str:
+    """The weekly trigger, told from the past: the desk is asked on as_of, before the event."""
+    return (f"Time machine replay. Today is the day after {as_of}; the last observed day is {as_of}, "
+            f"{timemachine.DAYS_BEFORE} days before {event} ({event_date}). Use cutoff {as_of} for every "
+            f"forecast. Nothing after {as_of} exists yet, so there is no backtest to quote.\n"
+            + agents.weekly_trigger(store, dept, cutoff=as_of))
+
+
+@app.post("/api/replay")
+def replay(body: ReplayBody) -> dict:
+    """Run the agent desk as of a past decision point. ClickHouse hides every later sale from the
+    agents' tools; /api/runs/{id}/reveal then prices the decision against what actually sold."""
+    global _views_ready
+    store = check(body.store, STORE_RE, "store")
+    dept = check(body.dept, DEPT_RE, "dept")
+    points = [p for p in timemachine.DECISION_POINTS
+              if p["event"] == body.event and (not body.date or p["date"] == body.date)]
+    if not points:
+        raise HTTPException(status_code=422, detail="unknown decision point")
+    p = points[-1]
+    as_of = timemachine.as_of_for(p["date"])
+    try:
+        if not _views_ready:
+            timemachine.create_views()   # CREATE OR REPLACE the two as-of views
+            _views_ready = True
+        question = replay_question(p["event"], p["date"], as_of, store, dept)
+    except Exception as e:
+        raise ch_error(e) from e
+    return _state_out(agents.start(question, trigger="replay", as_of=as_of))
+
+
+@app.post("/api/runs/{run_id}/reveal")
+def reveal(run_id: str) -> dict:
+    """After a run on a past day: what its order would have cost against the sales that followed,
+    next to the baseline ordering rules. Runs outside the time machine, in SQL (aot.backtest)."""
+    check(run_id, ID_RE, "run id")
+    state = agents.RUNS.get(run_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="run not live in this server")
+    if state["status"] == "running":
+        raise HTTPException(status_code=409, detail="run is still working")
+    if state.get("reveal"):
+        return state["reveal"]
+    ids = run_ids_in_steps(agents.public_state(state)["steps"])
+    if not ids["rx_run_id"]:
+        raise HTTPException(status_code=409, detail="this run has no prescription to score")
+    try:
+        scored = score_past_decision(ids["rx_run_id"])
+    except ValueError as e:   # live run (no actuals yet) or unknown id
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise ch_error(e) from e
+    out = reveal_summary(scored)
+    out.update(run_id=run_id, as_of=state.get("as_of"), forecast_run_id=ids["forecast_run_id"])
+    state["reveal"] = out
+    return out
+
+
+def score_past_decision(rx_run_id: str) -> dict:
+    """Dollars lost per ordering policy for one prescription run, against what then sold.
+
+    Same SQL as aot.backtest, but nothing is written to backtest_results: a one-department replay
+    must not become the "latest backtest" shown in the side panel."""
+    from . import backtest
+    meta = query("""SELECT count() AS n, any(order_date) AS od, any(protection_days) AS P
+                    FROM prescriptions WHERE run_id = {rid:String}""", rid=rx_run_id)
+    if meta.empty or not int(meta["n"].iloc[0]):
+        raise ValueError(f"unknown prescription run {rx_run_id}")
+    od, days = meta["od"].iloc[0], int(meta["P"].iloc[0])
+    backtest.check_actuals(od, days, "order date")
+    pc = db.client().query_df(backtest.policy_cost_sql(rx_run_id))
+    return {"prescription_run_id": rx_run_id, "order_date": str(od)[:10], "protection_days": days,
+            "policy_costs": records(pc)}
+
+
+def reveal_summary(scored: dict) -> dict:
+    """Headline for the reveal panel: dollars lost per policy, ours against the best baseline."""
+    costs = [r for r in scored.get("policy_costs", []) if r.get("segment") == "all"
+             and r.get("total_cost_usd") is not None]
+    costs.sort(key=lambda r: r["total_cost_usd"])
+    by = {r["policy"]: r for r in costs}
+    out = {"prescription_run_id": scored.get("prescription_run_id"), "order_date": scored.get("order_date"),
+           "protection_days": scored.get("protection_days"), "policy_costs": costs, "headline": None}
+    ours = by.get("timestral_newsvendor")
+    baselines = {p: r["total_cost_usd"] for p, r in by.items()
+                 if p not in ("timestral_newsvendor", "timestral_median")}
+    if ours and baselines:
+        best = min(baselines, key=baselines.get)
+        saving = baselines[best] - ours["total_cost_usd"]
+        out["headline"] = {"ours_cost_usd": ours["total_cost_usd"], "best_baseline": best,
+                           "best_baseline_cost_usd": baselines[best], "saving_usd": saving,
+                           "saving_pct": saving / baselines[best] if baselines[best] else None,
+                           "fill_rate": ours.get("fill_rate")}
+    return out
 
 
 @app.get("/api/runs")

@@ -132,7 +132,10 @@ def price_matrix(s: Scope, keys: pd.DataFrame) -> np.ndarray:
 
 
 def run(scope: Scope, size: str = "28M", use_price: bool = True, batch: int = 256,
-        note: str = "", trace_id: str = "", run_id: str | None = None) -> dict:
+        note: str = "", trace_id: str = "", run_id: str | None = None,
+        use_calendar: bool = True) -> dict:
+    """use_calendar=False runs Timestral on the history alone: about 6x faster on CPU, used for
+    the full 30,490-series catalog. The focus scope keeps SNAP, events and price."""
     t0 = time.time()
     c = db.client()
     sql = history_sql(scope)
@@ -162,13 +165,15 @@ def run(scope: Scope, size: str = "28M", use_price: bool = True, batch: int = 25
     if use_price and scope.level == "item_store":
         covs.append(price_matrix(scope, hist))
         cov_names.append("price_ratio")
-    known = np.stack(covs, axis=1)  # (B, C, T+H)
+    known = np.stack(covs, axis=1) if use_calendar else None  # (B, C, T+H)
+    if not use_calendar:
+        cov_names = []
 
     f = model(size)
     qs = []
     for b in range(0, len(hist), batch):
         fc = f.forecast(y[b : b + batch, None, :], prediction_length=scope.horizon,
-                        known_covariates=known[b : b + batch])
+                        known_covariates=None if known is None else known[b : b + batch])
         qs.append(np.asarray(fc.quantiles)[:, 0])  # (b, H, 21)
         levels = tuple(float(l) for l in fc.quantile_levels)
     Q = np.clip(np.concatenate(qs, axis=0), 0, None)  # demand is never negative
@@ -225,6 +230,7 @@ def main() -> None:
     ap.add_argument("--store", action="append")
     ap.add_argument("--dept")
     ap.add_argument("--no-price", action="store_true")
+    ap.add_argument("--no-covariates", action="store_true", help="history only (fast, full catalog)")
     ap.add_argument("--note", default="")
     a = ap.parse_args()
     stores = a.store or (STORES if a.level == "item_store" and not a.dept else None)
@@ -234,7 +240,8 @@ def main() -> None:
     # Store by store keeps memory flat on a laptop; all chunks share one run_id.
     for st in (stores or [None]):
         sc = Scope(cutoff=a.cutoff, level=a.level, stores=[st] if st else None, dept=a.dept)
-        r = run(sc, size=a.model, use_price=not a.no_price, note=a.note, run_id=rid)
+        r = run(sc, size=a.model, use_price=not a.no_price, note=a.note, run_id=rid,
+                use_calendar=not a.no_covariates)
         print(json.dumps({k: v for k, v in r.items() if k != "sql"}))
         results.append(r)
 

@@ -34,7 +34,9 @@ CATEGORY_ECONOMICS = {
 }
 LEAD_TIME_DAYS = 3
 REVIEW_DAYS = 7
-DEFAULT_RHO = 0.3
+# Fitted by aot.calibration on the 2016-03-27 origin (cal-38626f63, CA_3 FOODS_3), scored only on
+# later cutoffs: rho = 0 gives the lowest pinball loss at the critical ratio.
+DEFAULT_RHO = 0.0
 
 
 def critical_ratio(cat: str) -> float:

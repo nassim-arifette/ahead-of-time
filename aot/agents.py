@@ -15,12 +15,12 @@ import json
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pandas as pd
 from langfuse import propagate_attributes
 
-from . import config, db, tools
+from . import config, db, timemachine, tools
 from .llm import RunLog, chat, json_reply, langfuse, parse_args, text
 
 SUBAGENTS = {
@@ -197,14 +197,19 @@ def _loop(state: dict, max_turns: int = 14) -> str:
 
 def _execute(state: dict, root_input: dict) -> None:
     outcome = "error"
+    # Time machine: a ContextVar is not inherited by a new thread, so the as-of date is set here,
+    # inside the thread that runs the agents. Every tool call below then sees only that past.
+    as_of = state.get("as_of")
+    as_of_token = timemachine.AS_OF.set(as_of)
     try:
         with langfuse.start_as_current_observation(
             name="inventory-desk", as_type="agent", input=root_input,
             trace_context={"trace_id": state["trace_id"]},
         ) as root:
             with propagate_attributes(trace_name="inventory-desk", session_id=state["run_id"],
-                                      tags=["ahead-of-time", state.get("trigger", "question")],
-                                      metadata={"run_id": state["run_id"]}):
+                                      tags=["ahead-of-time", state.get("trigger", "question")]
+                                           + (["time-machine"] if as_of else []),
+                                      metadata={"run_id": state["run_id"], **({"as_of": as_of} if as_of else {})}):
                 try:
                     outcome = _loop(state)
                 except Exception as e:
@@ -228,14 +233,20 @@ def _execute(state: dict, root_input: dict) -> None:
     except Exception as e:  # tracing or persistence failed; never leave the run stuck in "running"
         print("run finalisation failed:", e)
     finally:
+        timemachine.AS_OF.reset(as_of_token)
         # Last step: only now may the UI stop polling or a human reply resume the run.
         state["status"] = outcome
 
 
-def start(question: str, trigger: str = "question", background: bool = True) -> dict:
+def start(question: str, trigger: str = "question", background: bool = True,
+          as_of: str | None = None) -> dict:
+    """as_of='YYYY-MM-DD' runs the desk in the time machine: the agents' tools see sales and
+    forecasts only up to that day (see aot.timemachine), and stay there if a human reply resumes it."""
+    if as_of:
+        as_of = date.fromisoformat(as_of).isoformat()
     run_id = f"run-{uuid.uuid4().hex[:8]}"
     state = {
-        "run_id": run_id, "question": question, "trigger": trigger, "status": "running",
+        "run_id": run_id, "question": question, "trigger": trigger, "status": "running", "as_of": as_of,
         "started_at": datetime.now(timezone.utc), "t0": time.time(), "plan": None,
         "trace_id": langfuse.create_trace_id(seed=run_id), "log": RunLog(run_id),
         "messages": [{"role": "system", "content": ORCH_SYSTEM}, {"role": "user", "content": question}],
@@ -277,7 +288,8 @@ def weekly_trigger(store: str = "CA_3", dept: str = "FOODS_3", cutoff: str = con
 
 
 def public_state(state: dict) -> dict:
-    keep = ["run_id", "question", "status", "plan", "answer", "question_to_human", "trace_id", "trace_url", "scores"]
+    keep = ["run_id", "question", "status", "plan", "answer", "question_to_human", "trace_id", "trace_url",
+            "scores", "as_of"]
     out = {k: state.get(k) for k in keep}
     log: RunLog = state["log"]
     out["cost_usd"] = round(log.cost, 5)

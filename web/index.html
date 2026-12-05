@@ -70,6 +70,7 @@
   .answer { font-size: 15.5px; line-height: 1.55; white-space: pre-wrap; border-left: 4px solid var(--accent);
             padding: 8px 12px; background: var(--accent-soft); border-radius: 0 6px 6px 0; }
   .ask { border: 1px solid var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 10px; margin: 10px 0; }
+  .tm { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 10px; margin: 10px 0; }
   .order { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 6px 0; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .kpi { border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
@@ -109,6 +110,11 @@
       <button class="ghost" id="weeklyBtn">Weekly trigger</button>
       <span id="runInfo" class="muted mono"></span>
     </div>
+    <div class="row" style="margin-top:8px">
+      <span class="muted">or the time machine, same store and department, as of 4 days before:</span>
+      <select id="dp"></select>
+      <button class="ghost" id="replayBtn" title="The agents run on that past day. ClickHouse hides every later sale from them.">Replay that day</button>
+    </div>
     <div id="trigErr" class="err"></div>
   </section>
 
@@ -129,6 +135,7 @@
     <h2><span class="n">4</span>Decision</h2>
     <div id="askHuman"></div>
     <div id="answer" class="muted">The decision appears when the run finishes.</div>
+    <div id="reveal"></div>
     <div id="rx"></div>
     <div id="chartBox"></div>
     <h3>Orders waiting for a human</h3>
@@ -192,18 +199,23 @@ async function initMeta() {
   try { m = await api("/api/meta"); } catch (_) {}
   $("store").innerHTML = m.stores.map(s => `<option${s === m.default_store ? " selected" : ""}>${esc(s)}</option>`).join("");
   $("dept").innerHTML = m.depts.map(s => `<option${s === m.default_dept ? " selected" : ""}>${esc(s)}</option>`).join("");
+  const dps = m.decision_points || [];
+  $("dp").innerHTML = dps.map((p, i) => `<option value="${i}"${p.event === "SuperBowl" ? " selected" : ""}>${esc(p.event)} ${esc(p.date)} (as of ${esc(p.as_of)})</option>`).join("");
+  $("replayBtn").disabled = !dps.length;
+  $("replayBtn").onclick = () => { const p = dps[+$("dp").value];
+    if (p) launch("/api/replay", {event: p.event, date: p.date, store: $("store").value, dept: $("dept").value}); };
 }
 
 async function launch(path, body) {
   $("trigErr").textContent = "";
-  $("askBtn").disabled = $("weeklyBtn").disabled = true;
+  $("askBtn").disabled = $("weeklyBtn").disabled = $("replayBtn").disabled = true;
   try {
     const st = await api(path, {method: "POST", body: JSON.stringify(body)});
     openRun(st.run_id, st);
   } catch (e) {
     $("trigErr").textContent = e.message;
   } finally {
-    $("askBtn").disabled = $("weeklyBtn").disabled = false;
+    $("askBtn").disabled = $("weeklyBtn").disabled = $("replayBtn").disabled = false;
   }
 }
 $("askBtn").onclick = () => { const q = $("q").value.trim(); if (q) launch("/api/ask", {question: q}); };
@@ -212,6 +224,7 @@ $("weeklyBtn").onclick = () => launch("/api/weekly", {store: $("store").value, d
 function openRun(runId, first) {
   currentRun = runId; renderedSteps = 0; lastRx = null; lastStatus = null; finalizePolls = 0;
   $("steps").innerHTML = ""; $("rx").innerHTML = ""; $("chartBox").innerHTML = "";
+  $("reveal").innerHTML = ""; $("reveal").dataset.for = "";
   $("answer").className = "muted"; $("answer").textContent = "Working...";
   if (first) render(first);
   poll();
@@ -330,6 +343,46 @@ function renderDecision(st) {
   else if (st.status === "awaiting_human") { ans.className = "muted"; ans.textContent = "Waiting for your answer above."; }
 
   if (st.rx_run_id && st.rx_run_id !== lastRx) { lastRx = st.rx_run_id; loadPrescription(st.rx_run_id); }
+  renderReveal(st);
+}
+
+/* time machine: the run happened on a past day; afterwards, price it against what actually sold */
+function renderReveal(st) {
+  const box = $("reveal");
+  if (!st.as_of) { box.innerHTML = ""; box.dataset.for = ""; return; }
+  const key = st.run_id + "|" + st.status + "|" + (st.rx_run_id || "");
+  if (box.dataset.for === key) return;
+  box.dataset.for = key;
+  const canReveal = st.status !== "running" && st.rx_run_id;
+  box.innerHTML = `<div class="tm"><b>Time machine: as of ${esc(st.as_of)}.</b>
+    The agents' SQL reads <span class="mono">m5_sales_asof(as_of='${esc(st.as_of)}')</span>, a ClickHouse view that returns no sale after that day. Backtests are refused during the run.
+    <div class="row" style="margin-top:8px"><button id="revealBtn"${canReveal ? "" : " disabled"}>Reveal what actually sold</button>
+    <span class="muted">${canReveal ? "Scores this order in dollars against the days that followed." : "Available once the run has a prescription."}</span></div>
+    <div id="revealOut"></div></div>`;
+  $("revealBtn").onclick = async () => {
+    $("revealBtn").disabled = true;
+    $("revealOut").innerHTML = '<p class="muted">Scoring in ClickHouse...</p>';
+    try { $("revealOut").innerHTML = revealHTML(await api(`/api/runs/${encodeURIComponent(st.run_id)}/reveal`, {method: "POST"})); }
+    catch (e) { $("revealOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; $("revealBtn").disabled = false; }
+  };
+}
+
+function revealHTML(r) {
+  const h = r.headline;
+  let head = "";
+  if (h) {
+    const better = h.saving_usd >= 0;
+    head = `<div class="headline"${better ? "" : ' style="border-color:var(--bad);background:var(--bad-soft)"'}>
+      <div>Dollars lost over the ${esc(r.protection_days)} days after ${esc(r.order_date)} (lost margin on stockouts + cost of leftovers):</div>
+      <div class="big"${better ? "" : ' style="color:var(--bad)"'}>${usd(h.ours_cost_usd)} vs ${usd(h.best_baseline_cost_usd)}</div>
+      <div>The desk's order ${better ? "saves" : "costs"} <b>${usd(Math.abs(h.saving_usd))}</b> (${pct(Math.abs(h.saving_pct))}) ${better ? "against" : "more than"} the best baseline, ${esc(POLICY_NAMES[h.best_baseline] || h.best_baseline)}. Fill rate ${pct(h.fill_rate)}.</div></div>`;
+  }
+  const rows = (r.policy_costs || []).map(x => `<tr class="${x.policy === "timestral_newsvendor" ? "hl" : ""}"><td>${esc(POLICY_NAMES[x.policy] || x.policy)}</td>
+    <td class="r"><b>${usd(x.total_cost_usd)}</b></td><td class="r">${usd(x.stockout_cost_usd)}</td><td class="r">${usd(x.overstock_cost_usd)}</td>
+    <td class="r">${fmt(x.units_stocked)}</td><td class="r">${fmt(x.units_sold)}</td><td class="r">${pct(x.fill_rate)}</td></tr>`).join("");
+  return `<div style="margin-top:10px">${head}<table><thead><tr><th>Policy</th><th class="r">Total lost</th><th class="r">Stockout</th><th class="r">Overstock</th>
+    <th class="r">Stocked</th><th class="r">Sold</th><th class="r">Fill rate</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted" style="font-size:12px">Scored for prescription ${esc(r.prescription_run_id)} with the same SQL as the backtest. The red dots on the item chart below are the same actuals.</p></div>`;
 }
 
 async function loadPrescription(rx) {

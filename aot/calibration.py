@@ -91,8 +91,9 @@ def run(forecast_run_id: str, write: bool = True, scored_cutoff: str | None = No
         k = (D[:, None] > q[:, 4:]).sum(axis=1)
         pit[rho] = np.bincount(k, minlength=len(PIT_LEVELS) + 1).tolist()
     res = pd.DataFrame(rows)
-    # Choose rho: 80% interval closest to 80%, ties broken by the loss at the critical ratio.
-    res["score"] = (res["coverage_80"] - 0.8).abs() + res["pinball_at_cr"] / res["pinball_at_cr"].max() * 0.01
+    # Choose rho by the loss at the critical ratio: the order-up-to level is that quantile, so it is
+    # the one that has to be calibrated. 80% coverage is the tie-breaker and a diagnostic.
+    res["score"] = res["pinball_at_cr"] / res["pinball_at_cr"].min() + (res["coverage_80"] - 0.8).abs() * 1e-3
     best = float(res.sort_values("score").iloc[0]["rho"])
     # First cutoff this rho can be applied to without seeing its own scored days.
     valid_from = cutoff + timedelta(days=LEAD_TIME_DAYS + REVIEW_DAYS)

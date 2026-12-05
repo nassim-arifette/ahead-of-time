@@ -29,7 +29,7 @@ WITH
   (SELECT any(cutoff) FROM forecasts WHERE run_id = {run_id!r}) AS cut,
   (SELECT max(horizon) FROM forecasts WHERE run_id = {run_id!r}) AS H
 SELECT
-  if(grouping(cat_id) = 0, concat('cat:', cat_id), if(grouping(store_id) = 0, concat('store:', store_id), 'all')) AS segment,
+  if(grouping(a.cat_id) = 0, concat('cat:', a.cat_id), if(grouping(f.store_id) = 0, concat('store:', f.store_id), 'all')) AS segment,
   count() AS points,
   sum(y) AS units,
   -- weighted quantile loss over the 21 Timestral quantiles (lower is better)
@@ -62,7 +62,7 @@ INNER JOIN (
   FROM m5_sales WHERE date > cut - 28 AND date <= cut GROUP BY store_id, item_id
 ) AS b ON b.store_id = f.store_id AND b.item_id = f.item_id
 WHERE f.run_id = {run_id!r} AND f.level = 'item_store'
-GROUP BY GROUPING SETS ((), (cat_id), (store_id))
+GROUP BY GROUPING SETS ((), (a.cat_id), (f.store_id))
 ORDER BY segment"""
 
 
@@ -87,7 +87,7 @@ SELECT
 FROM prescriptions AS p
 INNER JOIN (
   SELECT store_id, item_id,
-         sumIf(units, date > od AND date <= od + P) AS D,
+         toFloat64(sumIf(units, date > od AND date <= od + P)) AS D,
          sumIf(units, date > od - P AND date <= od) AS last_period,
          avgIf(units, date > od - 28 AND date <= od) AS m28,
          stddevPopIf(units, date > od - 28 AND date <= od) AS s28
