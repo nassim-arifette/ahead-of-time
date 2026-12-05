@@ -1,10 +1,7 @@
 [project]
 name = "ahead-of-time"
 version = "0.1.0"
-description = "Add your description here"
-authors = [
-    { name = "Nassim Arifette", email = "nassim.ari@gmail.com" }
-]
+description = "Timestral forecasts, Mistral agents prescribe restocks, priced in dollars"
 requires-python = ">=3.11"
 dependencies = [
     "clickhouse-connect>=1.14.0",
@@ -18,12 +15,8 @@ dependencies = [
     "uvicorn>=0.55.0",
 ]
 
-[project.scripts]
-ahead-of-time = "ahead_of_time:main"
-
-[build-system]
-requires = ["uv_build>=0.12.5,<0.13.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false
 
 [tool.uv.sources]
 timestral = { git = "https://github.com/mistralai/timestral.git" }

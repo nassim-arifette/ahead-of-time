@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahead of Time: inventory desk</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2330; --muted: #677086; --line: #dfe3ea;
+    --accent: #2457c5; --accent-soft: #e8eefb; --good: #18794e; --good-soft: #e5f4ec;
+    --bad: #b42318; --bad-soft: #fdecea; --warn: #a15c07; --warn-soft: #fdf3e2;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 20px;
+           background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 16px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  header .health { margin-left: auto; display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #bbb; margin-right: 4px; }
+  .dot.ok { background: var(--good); } .dot.bad { background: var(--bad); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+  section, .side { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .side { position: sticky; top: 60px; align-self: start; max-height: calc(100vh - 76px); overflow: auto; }
+  h2 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  h2 .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+          background: var(--accent-soft); color: var(--accent); font-size: 12px; }
+  h3 { font-size: 13px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .num, code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
+  pre { background: #f3f5f8; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;
+        overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  textarea, input, select { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: #fff; }
+  textarea { width: 100%; min-height: 56px; resize: vertical; }
+  button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+           padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  button.ghost { background: #fff; color: var(--accent); }
+  button.ok { background: var(--good); border-color: var(--good); }
+  button.no { background: #fff; color: var(--bad); border-color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.r, th.r { text-align: right; font-family: var(--mono); font-size: 12.5px; }
+  tr.total td { font-weight: 600; border-top: 2px solid var(--line); }
+  tr.hl td { background: var(--good-soft); }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; background: #eef0f4; color: var(--muted); }
+  .pill.running { background: var(--accent-soft); color: var(--accent); }
+  .pill.done, .pill.approved { background: var(--good-soft); color: var(--good); }
+  .pill.error, .pill.rejected { background: var(--bad-soft); color: var(--bad); }
+  .pill.awaiting_human, .pill.pending_approval { background: var(--warn-soft); color: var(--warn); }
+  .plan ol { margin: 6px 0 0; padding-left: 22px; }
+  .plan li { margin: 3px 0; }
+  .agent { font-family: var(--mono); font-size: 12px; background: var(--accent-soft); color: var(--accent);
+           padding: 0 6px; border-radius: 4px; }
+  details.step { border: 1px solid var(--line); border-radius: 6px; margin: 4px 0; background: #fff; }
+  details.step > summary { cursor: pointer; padding: 5px 8px; display: grid; gap: 8px; align-items: center;
+           grid-template-columns: 32px 120px 70px minmax(0, 1fr) auto; list-style: none; }
+  details.step > summary::-webkit-details-marker { display: none; }
+  details.step[open] > summary { border-bottom: 1px solid var(--line); background: #fafbfc; }
+  details.step .body { padding: 6px 10px 10px; }
+  .kind { font-size: 11.5px; color: var(--muted); }
+  .kind.tool { color: #6b3fb5; } .kind.llm { color: var(--accent); } .kind.ask_human, .kind.reply { color: var(--warn); }
+  .stats { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .answer { font-size: 15.5px; line-height: 1.55; white-space: pre-wrap; border-left: 4px solid var(--accent);
+            padding: 8px 12px; background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+  .ask { border: 1px solid var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 10px; margin: 10px 0; }
+  .order { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 6px 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi { border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .kpi .v { font-family: var(--mono); font-size: 17px; }
+  .kpi .l { font-size: 11.5px; color: var(--muted); }
+  .headline { border: 1px solid var(--good); background: var(--good-soft); border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+  .headline .big { font-size: 20px; font-family: var(--mono); color: var(--good); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+  .tabs button { background: #fff; color: var(--muted); border-color: var(--line); }
+  .tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .err { color: var(--bad); font-size: 13px; }
+  svg text { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+  .legend { font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 14px; height: 8px; margin-right: 4px; vertical-align: middle; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ahead of Time</h1>
+  <span class="sub">Timestral forecasts, Mistral agents prescribe, a human approves. ClickHouse + Langfuse.</span>
+  <div class="health" id="health"><span><span class="dot"></span>ClickHouse</span><span><span class="dot"></span>Langfuse</span></div>
+</header>
+
+<div class="layout">
+<main>
+  <!-- 1. Trigger -->
+  <section>
+    <h2><span class="n">1</span>Trigger</h2>
+    <div class="grid2">
+      <textarea id="q" placeholder="e.g. How much FOODS_3 should CA_3 order for the next 10 days, and what is the range?"></textarea>
+      <button id="askBtn">Ask</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="muted">or the proactive weekly trigger:</span>
+      <select id="store"></select><select id="dept"></select>
+      <button class="ghost" id="weeklyBtn">Weekly trigger</button>
+      <span id="runInfo" class="muted mono"></span>
+    </div>
+    <div id="trigErr" class="err"></div>
+  </section>
+
+  <!-- 2. Plan -->
+  <section>
+    <h2><span class="n">2</span>Orchestrator plan</h2>
+    <div id="plan" class="plan muted">No run yet.</div>
+  </section>
+
+  <!-- 3. Live steps -->
+  <section>
+    <h2><span class="n">3</span>Live steps <span id="status"></span></h2>
+    <div id="steps" class="muted">Steps appear here as the agents work (refreshed every 1.5 s).</div>
+  </section>
+
+  <!-- 4. Decision -->
+  <section>
+    <h2><span class="n">4</span>Decision</h2>
+    <div id="askHuman"></div>
+    <div id="answer" class="muted">The decision appears when the run finishes.</div>
+    <div id="rx"></div>
+    <div id="chartBox"></div>
+    <h3>Orders waiting for a human</h3>
+    <div id="orders" class="muted">Loading...</div>
+  </section>
+
+  <!-- 5. Trace -->
+  <section>
+    <h2><span class="n">5</span>Trace, cost and evals</h2>
+    <div id="trace" class="muted">No run yet.</div>
+  </section>
+</main>
+
+<aside class="side">
+  <div class="tabs">
+    <button data-tab="backtest" class="on">Backtest</button>
+    <button data-tab="budget">Budget</button>
+    <button data-tab="history">Recent runs</button>
+  </div>
+  <div id="tab-backtest"></div>
+  <div id="tab-budget" hidden></div>
+  <div id="tab-history" hidden></div>
+</aside>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt = (x, d = 0) => (x === null || x === undefined || Number.isNaN(+x)) ? "-" :
+  (+x).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const usd = (x, d = 0) => (x === null || x === undefined) ? "-" : "$" + fmt(x, d);
+const pct = (x, d = 1) => (x === null || x === undefined) ? "-" : fmt(100 * x, d) + "%";
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
+  let body = null;
+  try { body = await r.json(); } catch (_) { /* non-JSON error */ }
+  if (!r.ok) {
+    const d = body && body.detail;
+    throw new Error(typeof d === "string" ? d : (d ? JSON.stringify(d) : r.status + " " + r.statusText));
+  }
+  return body;
+}
+function tryJSON(s) { if (typeof s !== "string") return s; try { return JSON.parse(s); } catch (_) { return null; } }
+function pretty(s) { const j = tryJSON(s); return j !== null && typeof j === "object" ? JSON.stringify(j, null, 2) : String(s ?? ""); }
+
+/* ------------------------------------------------------------ state */
+let currentRun = null;   // run id
+let pollTimer = null;
+let renderedSteps = 0;   // steps already in the DOM (steps are append-only)
+let lastRx = null;       // prescription run id already rendered
+let lastStatus = null;
+let finalizePolls = 0;   // polls made after the run left "running", waiting for scores + trace_url
+
+/* ------------------------------------------------------------ 1. trigger */
+async function initMeta() {
+  let m = {stores: ["CA_1","CA_2","CA_3","CA_4","TX_1","TX_2","TX_3","WI_1","WI_2","WI_3"],
+           depts: ["FOODS_1","FOODS_2","FOODS_3","HOUSEHOLD_1","HOUSEHOLD_2","HOBBIES_1","HOBBIES_2"],
+           default_store: "CA_3", default_dept: "FOODS_3"};
+  try { m = await api("/api/meta"); } catch (_) {}
+  $("store").innerHTML = m.stores.map(s => `<option${s === m.default_store ? " selected" : ""}>${esc(s)}</option>`).join("");
+  $("dept").innerHTML = m.depts.map(s => `<option${s === m.default_dept ? " selected" : ""}>${esc(s)}</option>`).join("");
+}
+
+async function launch(path, body) {
+  $("trigErr").textContent = "";
+  $("askBtn").disabled = $("weeklyBtn").disabled = true;
+  try {
+    const st = await api(path, {method: "POST", body: JSON.stringify(body)});
+    openRun(st.run_id, st);
+  } catch (e) {
+    $("trigErr").textContent = e.message;
+  } finally {
+    $("askBtn").disabled = $("weeklyBtn").disabled = false;
+  }
+}
+$("askBtn").onclick = () => { const q = $("q").value.trim(); if (q) launch("/api/ask", {question: q}); };
+$("weeklyBtn").onclick = () => launch("/api/weekly", {store: $("store").value, dept: $("dept").value});
+
+function openRun(runId, first) {
+  currentRun = runId; renderedSteps = 0; lastRx = null; lastStatus = null; finalizePolls = 0;
+  $("steps").innerHTML = ""; $("rx").innerHTML = ""; $("chartBox").innerHTML = "";
+  $("answer").className = "muted"; $("answer").textContent = "Working...";
+  if (first) render(first);
+  poll();
+}
+
+function poll() {
+  clearTimeout(pollTimer);
+  if (!currentRun) return;
+  const id = currentRun;
+  api("/api/runs/" + encodeURIComponent(id)).then(st => {
+    if (id !== currentRun) return;
+    render(st);
+    if (st.status === "running") { finalizePolls = 0; pollTimer = setTimeout(poll, 1500); return; }
+    // The backend flips status to done/awaiting_human/error before it scores the run,
+    // flushes Langfuse and sets trace_url (the last field written). Keep polling until
+    // the run is finalised so scores, the trace link and the judge's cost show up,
+    // with a cap in case get_trace_url failed and trace_url stays empty for good.
+    const finalized = st.finalized === true || !!st.trace_url;
+    if (!finalized && finalizePolls < 60) { finalizePolls++; pollTimer = setTimeout(poll, 2000); }
+  }).catch(e => {
+    $("trigErr").textContent = "Polling failed: " + e.message;
+    pollTimer = setTimeout(poll, 3000);
+  });
+}
+
+/* ------------------------------------------------------------ render one run */
+function render(st) {
+  $("runInfo").innerHTML = `run <b>${esc(st.run_id)}</b>`;
+  $("q").placeholder = st.question || $("q").placeholder;
+  $("status").innerHTML = `<span class="pill ${esc(st.status)}">${esc(st.status)}</span>`;
+  renderPlan(st.plan);
+  renderSteps(st.steps || []);
+  renderDecision(st);
+  renderTrace(st);
+  if (st.status !== lastStatus && st.status !== "running") loadOrders();
+  lastStatus = st.status;
+}
+
+/* 2. plan */
+function renderPlan(plan) {
+  const el = $("plan");
+  if (!plan) { el.className = "plan muted"; el.textContent = "Planning..."; return; }
+  el.className = "plan";
+  if (plan.raw) { el.innerHTML = `<pre>${esc(plan.raw)}</pre>`; return; }
+  const sc = plan.scope || {};
+  const scope = Object.entries(sc).map(([k, v]) => `<span class="pill">${esc(k)}: ${esc(Array.isArray(v) ? v.join(", ") : v)}</span>`).join(" ");
+  const steps = (plan.steps || []).map(s => `<li><span class="agent">${esc(s.agent)}</span> ${esc(s.task)}</li>`).join("");
+  el.innerHTML = `<div><b>Goal:</b> ${esc(plan.goal)}</div><div style="margin-top:4px">${scope}</div><ol>${steps}</ol>`;
+}
+
+/* 3. steps */
+function renderSteps(steps) {
+  const box = $("steps");
+  if (!steps.length) { if (!renderedSteps) box.innerHTML = '<span class="muted">Waiting for the first step...</span>'; return; }
+  if (renderedSteps === 0) box.innerHTML = "";
+  if (steps.length < renderedSteps) { box.innerHTML = ""; renderedSteps = 0; }
+  for (let i = renderedSteps; i < steps.length; i++) box.appendChild(stepEl(steps[i]));
+  renderedSteps = steps.length;
+}
+
+function stepEl(s) {
+  const d = document.createElement("details");
+  d.className = "step";
+  const tokens = (s.input_tokens || s.output_tokens) ? `${fmt(s.input_tokens)}/${fmt(s.output_tokens)} tok` : "";
+  const cost = s.cost_usd ? "$" + (+s.cost_usd).toFixed(5) : "";
+  const lat = s.latency_s ? (+s.latency_s).toFixed(1) + "s" : "";
+  d.innerHTML = `<summary><span class="muted mono">#${esc(s.step)}</span><span class="agent">${esc(s.agent)}</span>
+    <span class="kind ${esc(s.kind)}">${esc(s.kind)}</span><span class="mono">${esc(s.name)}${s.model && s.model !== s.name ? ' <span class="muted">' + esc(s.model) + "</span>" : ""}</span>
+    <span class="stats">${[tokens, cost, lat].filter(Boolean).join(" · ")}</span></summary><div class="body"></div>`;
+  const body = d.querySelector(".body");
+  const out = tryJSON(s.output), inp = tryJSON(s.input);
+  // Tool steps get their evidence on top: the SQL and the forecast run.
+  if (s.kind === "tool" && s.name === "forecast" && out && typeof out === "object") {
+    body.insertAdjacentHTML("beforeend",
+      `<div class="row"><span class="pill">model ${esc(out.model)}</span><span class="pill">run_id ${esc(out.run_id)}</span>` +
+      `<span class="pill">${fmt(out.n_series)} series</span>${out.reused ? '<span class="pill">reused</span>' : ""}` +
+      (out.seconds ? `<span class="pill">${fmt(out.seconds, 1)} s</span>` : "") + `</div>` +
+      (out.sql ? `<h3>SQL that fed Timestral</h3><pre>${esc(out.sql)}</pre>` : "") +
+      (out.error ? `<div class="err">${esc(out.error)}</div>` : ""));
+  }
+  if (s.kind === "tool" && (s.name === "run_sql" || s.name === "event_uplift")) {
+    const sql = (out && out.sql) || (inp && inp.query) || "";
+    if (sql) body.insertAdjacentHTML("beforeend", `<h3>SQL</h3><pre>${esc(sql)}</pre>`);
+  }
+  if (s.kind === "tool" && s.name === "prescribe" && out && out.prescription_run_id) {
+    body.insertAdjacentHTML("beforeend", `<div class="row"><span class="pill">prescription ${esc(out.prescription_run_id)}</span>` +
+      `<span class="pill">order-up-to ${fmt(out.units_order_up_to)} u</span><span class="pill">median ${fmt(out.units_at_median)} u</span>` +
+      `<span class="pill">q90 ${fmt(out.units_at_q90)} u</span><span class="pill">${usd(out.value_usd_order_up_to)}</span></div>`);
+  }
+  body.insertAdjacentHTML("beforeend", `<h3>Input</h3><pre>${esc(pretty(s.input))}</pre><h3>Output</h3><pre>${esc(pretty(s.output))}</pre>`);
+  return d;
+}
+
+/* 4. decision */
+function renderDecision(st) {
+  const ask = $("askHuman");
+  if (st.status === "awaiting_human") {
+    if (!ask.dataset.for || ask.dataset.for !== st.run_id + st.question_to_human) {
+      ask.dataset.for = st.run_id + st.question_to_human;
+      ask.innerHTML = `<div class="ask"><b>The orchestrator stopped to ask you:</b><div style="margin:6px 0">${esc(st.question_to_human)}</div>
+        <div class="grid2"><textarea id="replyTxt" placeholder="Your answer"></textarea><button id="replyBtn">Reply</button></div><div id="replyErr" class="err"></div></div>`;
+      $("replyBtn").onclick = async () => {
+        const a = $("replyTxt").value.trim(); if (!a) return;
+        $("replyBtn").disabled = true;
+        try {
+          const s2 = await api(`/api/runs/${encodeURIComponent(st.run_id)}/reply`, {method: "POST", body: JSON.stringify({answer: a})});
+          ask.innerHTML = ""; ask.dataset.for = ""; render(s2); poll();
+        } catch (e) { $("replyErr").textContent = e.message; $("replyBtn").disabled = false; }
+      };
+    }
+  } else { ask.innerHTML = ""; ask.dataset.for = ""; }
+
+  const ans = $("answer");
+  if (st.answer) { ans.className = st.status === "error" ? "err" : "answer"; ans.textContent = st.answer; }
+  else if (st.status === "running") { ans.className = "muted"; ans.textContent = "Working..."; }
+  else if (st.status === "awaiting_human") { ans.className = "muted"; ans.textContent = "Waiting for your answer above."; }
+
+  if (st.rx_run_id && st.rx_run_id !== lastRx) { lastRx = st.rx_run_id; loadPrescription(st.rx_run_id); }
+}
+
+async function loadPrescription(rx) {
+  const box = $("rx");
+  box.innerHTML = `<p class="muted">Loading prescription ${esc(rx)}...</p>`;
+  try {
+    const p = await api("/api/prescriptions/" + encodeURIComponent(rx));
+    const rows = p.by_store_cat.map(r => `<tr><td>${esc(r.store_id)}</td><td>${esc(r.cat_id)}</td><td class="r">${fmt(r.lines)}</td>
+      <td class="r">${fmt(r.units_median)}</td><td class="r">${fmt(r.units_q90)}</td><td class="r"><b>${fmt(r.units_order_up_to)}</b></td>
+      <td class="r">${fmt(r.critical_ratio, 2)}</td><td class="r">${usd(r.value_usd)}</td><td class="r">${fmt(r.flagged_lines)}</td></tr>`).join("");
+    const t = p.totals;
+    box.innerHTML = `<h3>Prescription ${esc(rx)} · order date ${esc(String(p.order_date).slice(0, 10))} · ${esc(p.protection_days)} days covered · ${esc(p.policy)}</h3>
+      <table><thead><tr><th>Store</th><th>Category</th><th class="r">Lines</th><th class="r">Units at median</th><th class="r">Units at q90</th>
+      <th class="r">Order-up-to</th><th class="r">Critical ratio</th><th class="r">Value USD</th><th class="r">Flagged</th></tr></thead>
+      <tbody>${rows}<tr class="total"><td colspan="2">Total</td><td class="r">${fmt(t.lines)}</td><td class="r">${fmt(t.units_median)}</td>
+      <td class="r">${fmt(t.units_q90)}</td><td class="r">${fmt(t.units_order_up_to)}</td><td></td><td class="r">${usd(t.value_usd)}</td><td></td></tr></tbody></table>
+      <p class="muted" style="font-size:12px">Order-up-to = the newsvendor quantile Cu/(Cu+Co) of demand over the covered days, read from the Timestral quantiles. The median and q90 columns are the range around it.</p>`;
+    renderChartPicker(p);
+  } catch (e) { box.innerHTML = `<div class="err">Prescription: ${esc(e.message)}</div>`; }
+}
+
+function renderChartPicker(p) {
+  const box = $("chartBox");
+  if (!p.top_items || !p.top_items.length || !p.forecast_run_id) { box.innerHTML = ""; return; }
+  const opts = p.top_items.map((r, i) => `<option value="${i}">${esc(r.store_id)} ${esc(r.item_id)} · order-up-to ${fmt(r.order_up_to)} (${usd(r.value_usd)})</option>`).join("");
+  box.innerHTML = `<h3>One item, history and forecast</h3><div class="row"><select id="itemSel">${opts}</select>
+    <span class="muted mono">forecast ${esc(p.forecast_run_id)}</span></div><div id="chart"></div>`;
+  const draw = () => { const r = p.top_items[+$("itemSel").value]; loadSeries(p.forecast_run_id, r.store_id, r.item_id, r); };
+  $("itemSel").onchange = draw; draw();
+}
+
+async function loadSeries(fc, store, item, line) {
+  const el = $("chart");
+  el.innerHTML = '<p class="muted">Loading series...</p>';
+  try {
+    const s = await api(`/api/series?forecast_run_id=${encodeURIComponent(fc)}&store_id=${encodeURIComponent(store)}&item_id=${encodeURIComponent(item)}`);
+    el.innerHTML = chartSVG(s) + `<div class="legend"><span><span class="sw" style="background:#1d2330"></span>sold (last ${s.history.length} days)</span>
+      <span><span class="sw" style="background:rgba(36,87,197,.18)"></span>q10-q90</span><span><span class="sw" style="background:#2457c5"></span>median q50</span>
+      ${s.actuals_after_cutoff.length ? '<span><span class="sw" style="background:#b42318"></span>actual after cutoff</span>' : ""}
+      <span>model ${esc(s.model)} · cutoff ${esc(s.cutoff)}</span>${line ? `<span>10-day order-up-to <b>${fmt(line.order_up_to)}</b> (median ${fmt(line.units_median, 1)}, q90 ${fmt(line.units_q90, 1)})</span>` : ""}</div>`;
+  } catch (e) { el.innerHTML = `<div class="err">Series: ${esc(e.message)}</div>`; }
+}
+
+/* Small SVG chart: daily history, then the forecast band. x is a day index. */
+function chartSVG(s) {
+  const W = 760, H = 220, L = 38, R = 10, T = 10, B = 24;
+  const days = [...s.history.map(r => r.date), ...s.forecast.map(r => r.date)];
+  const uniq = [...new Set(days)].sort();
+  const ix = Object.fromEntries(uniq.map((d, i) => [d, i]));
+  const ymax = Math.max(1, ...s.history.map(r => r.units), ...s.forecast.map(r => r.q90), ...s.actuals_after_cutoff.map(r => r.units)) * 1.08;
+  const x = d => L + (W - L - R) * (ix[d] ?? 0) / Math.max(1, uniq.length - 1);
+  const y = v => T + (H - T - B) * (1 - v / ymax);
+  const line = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const f = s.forecast;
+  const band = f.length ? line([...f.map(r => [x(r.date), y(r.q90)]), ...f.slice().reverse().map(r => [x(r.date), y(r.q10)])]) + " Z" : "";
+  const grid = [0, .25, .5, .75, 1].map(t => { const v = ymax / 1.08 * t; const yy = y(v);
+    return `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#eef0f4"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end">${fmt(v, v < 10 ? 1 : 0)}</text>`; }).join("");
+  const cx = ix[s.cutoff] !== undefined ? x(s.cutoff) : (f.length ? x(f[0].date) : L);
+  const lbl = (d, anchor) => `<text x="${x(d)}" y="${H - 6}" text-anchor="${anchor}">${esc(d)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="history and forecast">
+    ${grid}
+    <path d="${band}" fill="rgba(36,87,197,.18)" stroke="none"/>
+    <path d="${line(f.map(r => [x(r.date), y(r.q50)]))}" fill="none" stroke="#2457c5" stroke-width="2"/>
+    <path d="${line(s.history.map(r => [x(r.date), y(r.units)]))}" fill="none" stroke="#1d2330" stroke-width="1.4"/>
+    ${s.actuals_after_cutoff.map(r => `<circle cx="${x(r.date)}" cy="${y(r.units)}" r="2.4" fill="#b42318"/>`).join("")}
+    <line x1="${cx}" x2="${cx}" y1="${T}" y2="${H - B}" stroke="#677086" stroke-dasharray="3 3"/>
+    <text x="${cx + 4}" y="${T + 10}">cutoff</text>
+    ${uniq.length ? lbl(uniq[0], "start") + lbl(s.cutoff, "middle") + lbl(uniq[uniq.length - 1], "end") : ""}
+  </svg>`;
+}
+
+/* orders: approve / reject */
+async function loadOrders() {
+  const box = $("orders");
+  try {
+    const {orders} = await api("/api/orders?limit=30");
+    if (!orders.length) { box.className = "muted"; box.textContent = "No orders yet. The drafter writes them as pending."; return; }
+    box.className = "";
+    box.innerHTML = orders.map(o => {
+      const pending = o.status === "pending_approval";
+      return `<div class="order"><div class="row"><b class="mono">${esc(o.order_id)}</b><span class="pill ${esc(o.status)}">${esc(o.status)}</span>
+        <span class="mono">${esc(o.store_id)}</span><span class="mono">${fmt(o.units)} units · ${fmt(o.lines)} lines · ${usd(o.value_usd)}</span>
+        <span class="muted mono">from ${esc(o.run_id)}</span>
+        ${pending ? `<span style="margin-left:auto" class="row"><button class="ok" data-act="approve" data-id="${esc(o.order_id)}">Approve</button>
+        <button class="no" data-act="reject" data-id="${esc(o.order_id)}">Reject</button></span>` :
+        `<span class="muted" style="margin-left:auto">${esc(o.decided_by)} ${esc(String(o.decided_at || "").slice(0, 19))}</span>`}</div>
+        <div style="margin-top:4px">${esc(o.summary)}</div>${o.rationale ? `<div class="muted" style="font-size:12.5px">${esc(o.rationale)}</div>` : ""}</div>`;
+    }).join("");
+    box.querySelectorAll("button[data-act]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await api(`/api/orders/${encodeURIComponent(b.dataset.id)}/${b.dataset.act}`, {method: "POST"}); }
+      catch (e) { alert(e.message); }
+      loadOrders();
+    });
+  } catch (e) { box.className = "err"; box.textContent = "Orders: " + e.message; }
+}
+
+/* 5. trace */
+function renderTrace(st) {
+  const el = $("trace");
+  el.className = "";
+  const link = st.trace_url ? `<a href="${esc(st.trace_url)}" target="_blank" rel="noopener">Open the Langfuse trace</a>`
+                            : `<span class="muted">Trace link appears when the run finishes${st.trace_id ? " (trace " + esc(st.trace_id) + ")" : ""}.</span>`;
+  const tk = st.tokens || {};
+  el.innerHTML = `<div class="kpis">
+      <div class="kpi"><div class="v">$${(+st.cost_usd || 0).toFixed(4)}</div><div class="l">cost of this run (Mistral)</div></div>
+      <div class="kpi"><div class="v">${fmt(tk.input)} / ${fmt(tk.output)}</div><div class="l">tokens in / out</div></div>
+      <div class="kpi"><div class="v">${fmt(st.elapsed_s, 1)} s</div><div class="l">elapsed</div></div>
+      <div class="kpi"><div class="v">${fmt((st.steps || []).length)}</div><div class="l">steps</div></div></div>
+    <p>${link}</p><h3>Eval scores</h3>${st.scores ? anyTable(st.scores) : '<span class="muted">Scored when the run finishes.</span>'}`;
+}
+
+/* Generic renderer for objects whose shape we do not control (scores, budget). */
+function anyTable(v, depth = 0) {
+  if (v === null || v === undefined) return '<span class="muted">-</span>';
+  if (typeof v !== "object") return typeof v === "number" ? `<span class="mono">${fmt(v, Math.abs(v) < 10 && !Number.isInteger(v) ? 4 : 0)}</span>` : esc(v);
+  if (depth > 3) return `<pre>${esc(JSON.stringify(v, null, 2))}</pre>`;
+  if (Array.isArray(v)) {
+    if (!v.length) return '<span class="muted">none</span>';
+    if (v.every(r => r && typeof r === "object" && !Array.isArray(r))) {
+      const cols = [...new Set(v.flatMap(Object.keys))];
+      return `<table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${
+        v.map(r => `<tr>${cols.map(c => `<td${typeof r[c] === "number" ? ' class="r"' : ""}>${anyTable(r[c], depth + 1)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    }
+    return v.map(x => anyTable(x, depth + 1)).join(", ");
+  }
+  return `<table><tbody>${Object.entries(v).map(([k, x]) => `<tr><th>${esc(k)}</th><td${typeof x === "number" ? ' class="r"' : ""}>${anyTable(x, depth + 1)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* ------------------------------------------------------------ side: backtest */
+const POLICY_NAMES = {timestral_newsvendor: "Timestral newsvendor (ours)", timestral_median: "Timestral median",
+  naive_last_period: "Naive: last period", moving_avg_safety_stock: "Moving avg + safety stock"};
+
+async function loadBacktest() {
+  const el = $("tab-backtest");
+  el.innerHTML = '<p class="muted">Loading backtest...</p>';
+  try {
+    const b = await api("/api/backtest/latest");
+    const h = b.headline || {};
+    let head = "";
+    if (h.saving_usd !== undefined) {
+      head = `<div class="headline"><div>Dollars lost (stockouts + overstock) over the covered days, on days the model never saw:</div>
+        <div class="big">${usd(h.newsvendor_cost_usd)} vs ${usd(h.best_baseline_cost_usd)}</div>
+        <div>Timestral newsvendor saves <b>${usd(h.saving_usd)}</b> (${pct(h.saving_pct)}) against the best baseline, ${esc(POLICY_NAMES[h.best_baseline] || h.best_baseline)}.</div></div>`;
+    }
+    if (h.coverage_80 !== undefined && h.coverage_80 !== null) {
+      head += `<div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+        <div class="kpi"><div class="v">${pct(h.coverage_80)}</div><div class="l">actuals inside q10-q90</div></div>
+        <div class="kpi"><div class="v">80.0%</div><div class="l">nominal coverage</div></div></div>`;
+    }
+    const pcAll = b.policy_costs.filter(r => r.segment === "all");
+    const pcRows = pcAll.map(r => `<tr class="${r.policy === "timestral_newsvendor" ? "hl" : ""}"><td>${esc(POLICY_NAMES[r.policy] || r.policy)}</td>
+      <td class="r"><b>${usd(r.total_cost_usd)}</b></td><td class="r">${usd(r.stockout_cost_usd)}</td><td class="r">${usd(r.overstock_cost_usd)}</td>
+      <td class="r">${pct(r.fill_rate)}</td><td class="r">${pct(r.in_stock_share)}</td></tr>`).join("");
+    const cats = b.policy_costs.filter(r => r.segment !== "all");
+    const catRows = cats.map(r => `<tr class="${r.policy === "timestral_newsvendor" ? "hl" : ""}"><td>${esc(r.segment)}</td><td>${esc(POLICY_NAMES[r.policy] || r.policy)}</td>
+      <td class="r">${usd(r.total_cost_usd)}</td><td class="r">${pct(r.fill_rate)}</td></tr>`).join("");
+    const fm = b.forecast_metrics.map(r => `<tr><td>${esc(r.segment)}</td><td class="r">${fmt(r.wql_timestral, 3)}</td>
+      <td class="r">${fmt(r.wql3_timestral, 3)}</td><td class="r">${fmt(r.wql3_empirical28, 3)}</td>
+      <td class="r">${fmt(r.wmape_timestral_median, 3)}</td><td class="r">${fmt(r.wmape_seasonal_naive, 3)}</td>
+      <td class="r">${pct(r.coverage_80)}</td></tr>`).join("");
+    el.innerHTML = `<div class="muted mono" style="font-size:11.5px">${esc(b.backtest_id)} · ${esc(b.model)} · cutoff ${esc(b.cutoff)} · ${esc(b.forecast_run_id)}</div>
+      ${head}
+      ${pcRows ? `<h3>Cost per ordering policy (all series)</h3><table><thead><tr><th>Policy</th><th class="r">Total lost</th><th class="r">Stockout</th>
+        <th class="r">Overstock</th><th class="r">Fill rate</th><th class="r">In stock</th></tr></thead><tbody>${pcRows}</tbody></table>` : '<p class="muted">No policy costs in this backtest (run it with --prescription-run).</p>'}
+      <h3>Forecast accuracy (lower is better, except coverage)</h3>
+      <table><thead><tr><th>Segment</th><th class="r">WQL 21q</th><th class="r">WQL 3q</th><th class="r">WQL 3q emp.28d</th>
+        <th class="r">wMAPE q50</th><th class="r">wMAPE naive</th><th class="r">Cov. 80</th></tr></thead><tbody>${fm}</tbody></table>
+      ${catRows ? `<h3>Cost per policy by category</h3><table><thead><tr><th>Segment</th><th>Policy</th><th class="r">Lost</th><th class="r">Fill</th></tr></thead><tbody>${catRows}</tbody></table>` : ""}`;
+  } catch (e) { el.innerHTML = `<div class="err">Backtest: ${esc(e.message)}</div>`; }
+}
+
+/* side: budget */
+async function loadBudget() {
+  const el = $("tab-budget");
+  el.innerHTML = '<p class="muted">Loading budget...</p>';
+  try {
+    const b = await api("/api/budget");
+    // Known keys get a readable layout; series_tail is a long time series, left out here.
+    const {total_cost_usd, runs, cost_per_run_usd, totals, budget, forecast, series_tail, ...rest} = b;
+    el.innerHTML = `<div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi"><div class="v">$${(+total_cost_usd || 0).toFixed(4)}</div><div class="l">LLM cost, last ${esc(b.since_hours)} h</div></div>
+        <div class="kpi"><div class="v">${fmt(runs)}</div><div class="l">runs</div></div>
+        <div class="kpi"><div class="v">${cost_per_run_usd === null || cost_per_run_usd === undefined ? "-" : "$" + (+cost_per_run_usd).toFixed(4)}</div><div class="l">cost per run</div></div></div>
+      ${totals ? `<h3>By agent</h3>${anyTable(totals)}` : ""}
+      ${budget ? `<h3>Budget recommendation</h3>${anyTable(budget)}` : ""}
+      ${forecast ? `<h3>Spend forecast (${esc(forecast.model || "-")}, made ${esc(forecast.made_at || "-")})</h3>${anyTable(forecast.by_agent)}` : ""}
+      <h3>Other</h3>${anyTable(rest)}`;
+  }
+  catch (e) { el.innerHTML = `<div class="err">Budget: ${esc(e.message)}</div>`; }
+}
+
+/* side: recent runs */
+async function loadHistory() {
+  const el = $("tab-history");
+  el.innerHTML = '<p class="muted">Loading runs...</p>';
+  try {
+    const r = await api("/api/runs?limit=30");
+    el.innerHTML = (r.error ? `<div class="err">${esc(r.error)}</div>` : "") +
+      (r.runs.length ? `<table><thead><tr><th>Run</th><th>Status</th><th class="r">Cost</th><th>Question</th></tr></thead><tbody>${
+        r.runs.map(x => `<tr><td><a href="#" class="mono" data-run="${esc(x.run_id)}">${esc(x.run_id)}</a></td>
+          <td><span class="pill ${esc(x.status)}">${esc(x.status)}</span></td><td class="r">$${(+x.cost_usd || 0).toFixed(4)}</td>
+          <td style="font-size:12px">${esc(String(x.question || "").slice(0, 90))}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">No runs yet.</p>');
+    el.querySelectorAll("a[data-run]").forEach(a => a.onclick = (ev) => { ev.preventDefault(); openRun(a.dataset.run); });
+  } catch (e) { el.innerHTML = `<div class="err">Runs: ${esc(e.message)}</div>`; }
+}
+
+const LOADERS = {backtest: loadBacktest, budget: loadBudget, history: loadHistory};
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  for (const k of Object.keys(LOADERS)) $("tab-" + k).hidden = k !== b.dataset.tab;
+  LOADERS[b.dataset.tab]();
+});
+
+/* header: health */
+async function loadHealth() {
+  try {
+    const h = await api("/api/health");
+    $("health").innerHTML = [["ClickHouse", h.clickhouse], ["Langfuse", h.langfuse]].map(([n, x]) =>
+      `<span title="${esc(x.detail)}"><span class="dot ${x.ok ? "ok" : "bad"}"></span>${n}</span>`).join("") +
+      `<span title="orchestrator / sub-agents">${esc(h.models.orchestrator)} · ${esc(h.models.subagent)}</span>`;
+  } catch (_) { /* header stays grey */ }
+}
+
+initMeta(); loadHealth(); loadOrders(); loadBacktest();
+</script>
+</body>
+</html>

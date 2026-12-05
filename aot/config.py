@@ -1,4 +1,4 @@
-"""Settings read from .env. One place, so every module agrees."""
+﻿"""Settings read from .env. One place, so every module agrees."""
 import os
 from pathlib import Path
 
@@ -16,9 +16,9 @@ CH_PORT = int(os.getenv("CLICKHOUSE_PORT", "8443" if CH_SECURE else "8123"))
 
 MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY", "")
 # Orchestrator and sub-agent models. Override in .env if the ids change.
-MODEL_ORCHESTRATOR = os.getenv("MODEL_ORCHESTRATOR", "mistral-large-latest")
+MODEL_ORCHESTRATOR = os.getenv("MODEL_ORCHESTRATOR", "mistral-large-4-0")
 MODEL_SUBAGENT = os.getenv("MODEL_SUBAGENT", "mistral-small-latest")
-MODEL_CRITIC = os.getenv("MODEL_CRITIC", "mistral-medium-latest")
+MODEL_CRITIC = os.getenv("MODEL_CRITIC", "mistral-large-4-0")
 
 DATA_RAW = ROOT / "data_raw" / "m5"
 
