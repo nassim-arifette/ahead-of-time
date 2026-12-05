@@ -1,0 +1,13 @@
+{
+  "forecast_run_id": "fc-28M-2016-05-22-e7ccf67d",
+  "rows": 23044,
+  "series": 823,
+  "first_day": "2016-05-23 00:00:00",
+  "last_day": "2016-06-19 00:00:00",
+  "model": "timestral-28M",
+  "cutoff": "2016-05-22 00:00:00",
+  "made_at": "2026-12-05 12:20:20.910000",
+  "sha256": "da37d400199d64a6c74ffba0e52b1932bf56d08b82890cbb314107f927ca01c1",
+  "sealed_at": "2026-12-05T12:34:30.300080+00:00",
+  "how_to_verify": "uv run python -m aot.receipt verify --forecast-run fc-28M-2016-05-22-e7ccf67d"
+}
